@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<!--
+  TemanIslam — Single Page App (index.html)
+  Satu file untuk semua halaman: Beranda, Kelas, Lab Situasi, Kuis.
+  Perpindahan halaman memakai router berbasis hash (#/kelas) dengan animasi geser ke samping,
+  tanpa memuat ulang halaman. Kelompok 8 UNNES - Sistem Informasi 2026
+-->
+<html lang="id">
+<head>
+  <!-- ============================================================
+       META & CHARSET
+       Pengaturan karakter dan tampilan di berbagai perangkat
+  ============================================================ -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TemanIslam — Platform belajar Islam interaktif untuk mahasiswa Indonesia. Pelajari Akidah, Ibadah, dan Akhlak melalui kelas singkat, lab situasi, dan kuis." />
+
+  <!-- ============================================================
+       GOOGLE FONTS
+       Plus Jakarta Sans untuk teks utama, Amiri untuk teks Arab
+  ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Atkinson+Hyperlegible:wght@700&display=swap" rel="stylesheet" />
+
+  <!-- ============================================================
+       STYLESHEET UTAMA
+       Framework CSS v2 dengan semua komponen dan variabel warna
+  ============================================================ -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/views.css" />
+  <link rel="stylesheet" href="css/chat.css" />
+
+  <title>TemanIslam — Belajar Islam Sehari-hari</title>
+
+  <!-- ============================================================
+       INLINE STYLES — Style khusus halaman index
+       Hanya untuk komponen yang tidak ada di style.css global
+  ============================================================ -->
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <meta name="theme-color" content="#1B4D20">
+</head>
+<body>
+  <script src="js/icons.js"></script>
+
+  <nav class="navbar" id="navbar" aria-label="Navigasi utama">
+    <div class="container">
+      <a href="#/home" class="nav-logo" aria-label="TemanIslam, ke beranda"><img class="logo-mark" src="assets/logo.svg" alt="" width="40" height="40"><span class="logo-text">Teman<b>Islam</b></span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a data-route="home" href="#/home">Beranda</a></li>
+        <li><a data-route="kelas" href="#/kelas">Kelas</a></li>
+        <li><a data-route="lab" href="#/lab">Lab Situasi</a></li>
+        <li><a data-route="kuis" href="#/kuis">Kuis</a></li>
+      </ul>
+      <div class="nav-end">
+        <a href="#/kelas" class="btn btn-primary btn-sm nav-cta">Mulai Belajar</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="app" tabindex="-1">
+
+    <!-- ################ HALAMAN: BERANDA ################ -->
+    <div class="view" id="view-home" data-route="home" data-title="TemanIslam — Belajar Islam Sehari-hari" aria-label="Beranda">
+
+<!-- End Navbar -->
+
+
+<!-- ================================================================
+     HERO SECTION
+     Bagian pembuka — berubah tampilan berdasarkan status pengguna:
+     - Pengguna baru    : sambutan & ajakan mulai belajar
+     - Pengguna lama   : tampilkan progress & ajakan lanjutkan
+================================================================ -->
+<section class="hero">
+  <div class="hero-pattern" aria-hidden="true"></div>
+  <svg class="hero-moon" viewBox="0 0 100 100" aria-hidden="true"><path d="M40 8A42 42 0 1 0 92 62A42 42 0 0 1 40 8Z" fill="currentColor"/></svg>
+  <div class="container hero-grid">
+
+    <!-- ---- HERO CONTENT (kiri) ---- -->
+    <div class="hero-content">
+
+      <!-- Badge motivasi -->
+      <div class="badge badge-primary reveal d1" style="display:inline-flex;align-items:center;gap:0.4rem;margin-bottom:1.25rem;">
+        <svg class="ic ic-sm" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg> Platform Belajar Islam untuk Mahasiswa
+      </div>
+
+      <!-- Judul utama -->
+      <h1 class="hero-title reveal d2">
+        Belajar Islam Jadi<br>
+        <span class="hl">Lebih Mudah</span>
+      </h1>
+
+      <!-- Deskripsi singkat -->
+      <p class="hero-desc reveal d3">
+        TemanIslam hadir sebagai teman belajarmu — kelas singkat, lab situasi nyata,
+        dan kuis interaktif untuk membantu mahasiswa memahami Islam dalam kehidupan sehari-hari.
+      </p>
+
+      <!-- ---- STATE: PENGGUNA BARU ---- -->
+      <!-- Ditampilkan ke semua orang, disembunyikan via JS jika pengguna lama -->
+      <div class="hero-actions reveal d4" id="hero-new">
+        <a href="#/kelas" class="btn btn-primary btn-lg">Mulai Belajar</a>
+        <a href="#/home/fitur" class="btn btn-secondary btn-lg">Lihat Fitur</a>
+      </div>
+
+      <!-- ---- STATE: PENGGUNA LAMA ---- -->
+      <!-- Disembunyikan awalnya, ditampilkan via JS jika sudah pernah belajar -->
+      <div class="hero-actions" id="hero-returning">
+        <a href="#/kelas" class="btn btn-primary btn-lg">Lanjutkan Belajar</a>
+        <a href="#/home/progress-section" class="btn btn-secondary btn-lg">Lihat Progress</a>
+      </div>
+
+      <!-- Statistik platform (angka nyata) -->
+      <div class="hero-stats reveal d4" style="margin-top:2rem;">
+        <div class="stat-item">
+          <!-- data-count digunakan oleh main.js untuk animasi angka -->
+          <div class="stat-num" data-count="11">0</div>
+          <div class="stat-lbl">Modul</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-count="4">0</div>
+          <div class="stat-lbl">Skenario</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" data-count="24">0</div>
+          <div class="stat-lbl">Soal Kuis</div>
+        </div>
+      </div>
+
+    </div>
+    <!-- End Hero Content -->
+
+    <!-- ---- HERO VISUAL (kanan, desktop only) ---- -->
+    <!-- Kartu progress animasi yang menampilkan kemajuan belajar -->
+    <div class="hero-visual reveal d3">
+
+      <!-- Dekorasi: bintang geometris, cincin, bulan sabit -->
+      <div class="hero-deco" aria-hidden="true">
+        <svg class="deco-star" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="45" y="45" width="110" height="110"/><rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="30"/></g></svg>
+        <span class="deco-ring r1"></span><span class="deco-ring r2"></span>
+        <span class="deco-dot d-a"></span><span class="deco-dot d-b"></span><span class="deco-dot d-c"></span>
+      </div>
+      <div class="hero-float f1" aria-hidden="true"><span class="icon-box sm"><svg class="ic" focusable="false"><use href="#i-book-open"/></svg></span><div><b>11 Modul</b><small>Akidah, Ibadah, Akhlak</small></div></div>
+      <div class="hero-float f2" aria-hidden="true"><span class="icon-box sm"><svg class="ic" focusable="false"><use href="#i-message"/></svg></span><div><b>Tanya AI</b><small>Jawaban dari materi</small></div></div>
+      <div class="hero-float f3" aria-hidden="true"><span class="icon-box sm"><svg class="ic" focusable="false"><use href="#i-trophy"/></svg></span><div><b>24 Soal Kuis</b><small>Uji pemahamanmu</small></div></div>
+
+      <!-- Kartu utama: Progress Belajar (Overall ada di dalam, tidak floating) -->
+      <div class="hero-card-main">
+
+        <!-- Header card: judul + Overall di kanan -->
+        <div class="hc-header">
+          <div>
+            <div style="font-weight:700;font-size:1rem;color:var(--c-primary);display:flex;align-items:center;gap:0.5rem;"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg> Progress Belajarmu</div>
+            <div style="font-size:0.78rem;color:var(--c-text-muted);margin-top:2px;">
+              Terakhir aktif: <span id="last-active">—</span>
+            </div>
+          </div>
+          <!-- Overall — di dalam card, tidak absolute -->
+          <div class="hc-overall">
+            <div style="font-size:0.65rem;font-weight:700;color:var(--c-text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;">Overall</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--c-accent);" id="overall-pct">0%</div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div style="height:1px;background:var(--c-border);margin:0.75rem 0 1rem;"></div>
+
+        <!-- Progress bar Akidah -->
+        <div class="hc-cat-row">
+          <div class="hc-cat-label-row">
+            <span class="hc-label">Akidah</span>
+            <span class="hc-pct" id="hc-pct-akidah">0%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill" id="hc-bar-akidah" data-target="0" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <!-- Progress bar Ibadah -->
+        <div class="hc-cat-row">
+          <div class="hc-cat-label-row">
+            <span class="hc-label">Ibadah</span>
+            <span class="hc-pct" id="hc-pct-ibadah">0%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill accent" id="hc-bar-ibadah" data-target="0" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <!-- Progress bar Akhlak -->
+        <div class="hc-cat-row" style="margin-bottom:0;">
+          <div class="hc-cat-label-row">
+            <span class="hc-label">Akhlak</span>
+            <span class="hc-pct" id="hc-pct-akhlak">0%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill" id="hc-bar-akhlak" data-target="0" style="width:0%;"></div>
+          </div>
+        </div>
+
+      </div>
+      <!-- End Kartu Utama -->
+
+      <!-- Card motivasi — di bawah card utama, TIDAK absolute -->
+      <div class="hc-motivation">
+        <span class="icon-box sm" style="background:var(--c-accent-light);color:var(--c-accent-dark);"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sparkles"/></svg></span>
+        <div>
+          <div style="font-weight:700;font-size:0.82rem;color:var(--c-primary);">Semangat!</div>
+          <div style="font-size:0.75rem;color:var(--c-text-muted);">Istiqomah itu kunci</div>
+        </div>
+      </div>
+
+    </div>
+    <!-- End Hero Visual -->
+
+  </div>
+</section>
+<!-- End Hero Section -->
+
+
+<!-- ================================================================
+     AYAT SECTION
+     Menampilkan ayat Al-Qur'an sebagai landasan semangat belajar
+================================================================ -->
+<section class="ayat-section">
+  <div class="container">
+    <div class="ayat-card reveal">
+
+      <!-- Teks Arab QS. Al-Alaq: 1 -->
+      <div class="ayat-arabic">
+        اِقْرَأْ بِاسْمِ رَبِّكَ الَّذِيْ خَلَقَ
+      </div>
+
+      <!-- Transliterasi latin -->
+      <p class="ayat-latin">
+        "Iqra' bismi rabbika alladzii khalaq"
+      </p>
+
+      <!-- Terjemahan -->
+      <p class="ayat-translation">
+        "Bacalah dengan (menyebut) nama Tuhanmu yang menciptakan."
+      </p>
+
+      <!-- Sumber ayat -->
+      <p class="ayat-source">— QS. Al-Alaq (96): 1</p>
+
+    </div>
+  </div>
+</section>
+<!-- End Ayat Section -->
+
+
+<!-- ================================================================
+     FEATURES SECTION (#fitur)
+     Tiga cara belajar yang tersedia di TemanIslam
+================================================================ -->
+<section class="section" id="fitur">
+  <div class="container">
+
+    <!-- Header seksi -->
+    <div class="section-header reveal">
+      <h2>Tiga Cara Belajar di TemanIslam</h2>
+      <p>Pilih cara belajar yang paling cocok untukmu — atau coba ketiganya!</p>
+    </div>
+
+    <!-- Grid 3 kolom fitur -->
+    <div class="grid-3">
+
+      <!-- Fitur 1: Kelas Singkat -->
+      <div class="feature-card reveal d1">
+        <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg></div>
+        <h3>Kelas Singkat</h3>
+        <p>
+          Materi Islam yang disusun ringkas dan sistematis.
+          Cocok dibaca dalam 5–10 menit kapan saja.
+        </p>
+        <a href="#/kelas" class="btn btn-secondary">Lihat Kelas <svg class="ic ic-arrow ic-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>
+      </div>
+
+      <!-- Fitur 2: Lab Situasi (FEATURED — ditandai khusus) -->
+      <div class="feature-card featured reveal d2">
+        <!-- Badge "Unggulan" -->
+        <div class="badge badge-accent" style="margin-bottom:0;"><svg class="ic ic-sm" aria-hidden="true" focusable="false"><use href="#i-star"/></svg> Unggulan</div>
+        <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg></div>
+        <h3>Lab Situasi</h3>
+        <p>
+          Latihan melalui skenario nyata kehidupan mahasiswa.
+          Buat keputusan, lihat dampaknya, dan belajar dari sana.
+        </p>
+        <a href="#/lab" class="btn btn-white">Coba Sekarang <svg class="ic ic-arrow ic-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>
+      </div>
+
+      <!-- Fitur 3: Kuis -->
+      <div class="feature-card reveal d3">
+        <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg></div>
+        <h3>Kuis</h3>
+        <p>
+          Uji pemahamanmu dengan soal pilihan ganda.
+          Ada 24 soal yang mencakup semua topik utama.
+        </p>
+        <a href="#/kuis" class="btn btn-secondary">Mulai Kuis <svg class="ic ic-arrow ic-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>
+      </div>
+
+    </div>
+    <!-- End grid-3 -->
+
+  </div>
+</section>
+<!-- End Features Section -->
+
+
+<!-- ================================================================
+     HOW IT WORKS SECTION
+     Alur belajar 4 langkah yang jelas dan mudah diikuti
+================================================================ -->
+<section class="section" id="cara" style="background:var(--c-bg-alt);">
+  <div class="container">
+
+    <!-- Header seksi -->
+    <div class="section-header reveal">
+      <h2>Cara Belajar di TemanIslam</h2>
+      <p>Empat langkah sederhana untuk memulai perjalanan belajar Islammu.</p>
+    </div>
+
+    <!-- Grid langkah-langkah -->
+    <div class="steps-grid">
+
+      <!-- Langkah 1 -->
+      <div class="step-item reveal d1">
+        <div class="step-num">1</div>
+        <h4>Pilih Topik</h4>
+        <p class="steps-desc">
+          Pilih dari tiga kategori: Akidah, Ibadah, atau Akhlak sesuai kebutuhan belajarmu.
+        </p>
+      </div>
+
+      <!-- Langkah 2 -->
+      <div class="step-item reveal d2">
+        <div class="step-num">2</div>
+        <h4>Baca Materi</h4>
+        <p class="steps-desc">
+          Pelajari materi yang ringkas, mudah dipahami, dan dilengkapi contoh nyata.
+        </p>
+      </div>
+
+      <!-- Langkah 3 -->
+      <div class="step-item reveal d3">
+        <div class="step-num">3</div>
+        <h4>Coba Lab Situasi</h4>
+        <p class="steps-desc">
+          Praktikkan ilmumu lewat skenario kehidupan nyata di Lab Situasi yang interaktif.
+        </p>
+      </div>
+
+      <!-- Langkah 4 -->
+      <div class="step-item reveal d4">
+        <div class="step-num">4</div>
+        <h4>Uji dengan Kuis</h4>
+        <p class="steps-desc">
+          Pastikan pemahamanmu sudah mantap dengan mengerjakan kuis di akhir sesi.
+        </p>
+      </div>
+
+    </div>
+    <!-- End steps-grid -->
+
+  </div>
+</section>
+<!-- End How It Works Section -->
+
+
+<!-- ================================================================
+     LEARNING CATEGORIES SECTION
+     Tiga topik utama yang bisa dipelajari, dengan progress bar nyata
+================================================================ -->
+<section class="section">
+  <div class="container">
+
+    <!-- Header seksi -->
+    <div class="section-header reveal">
+      <h2>Topik yang Akan Kamu Pelajari</h2>
+      <p>Tiga pilar ilmu Islam yang saling melengkapi untuk kehidupan sehari-hari.</p>
+    </div>
+
+    <!-- Grid 3 kategori -->
+    <div class="grid-3">
+
+      <!-- Kategori 1: Akidah -->
+      <a href="#/kelas/akidah" class="category-card-link">
+        <div class="card card-hover card-p reveal d1">
+          <div class="icon-box" style="margin-bottom:var(--sp-4);"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-landmark"/></svg></div>
+          <h3 style="color:var(--c-primary);font-size:1.2rem;font-weight:700;margin-bottom:0.5rem;">Akidah</h3>
+          <p style="color:#666;font-size:0.9rem;margin-bottom:0.75rem;">
+            Fondasi keimanan: tauhid, rukun iman, dan keyakinan yang benar sebagai seorang Muslim.
+          </p>
+          <div class="category-module-count">4 modul tersedia</div>
+          <!-- Progress bar Akidah — diisi JS berdasarkan data pengguna -->
+          <div class="progress-wrap">
+            <div class="progress-fill" data-target="0" id="cat-bar-akidah" style="width:0%;"></div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Kategori 2: Ibadah -->
+      <a href="#/kelas/ibadah" class="category-card-link">
+        <div class="card card-hover card-p reveal d2">
+          <div class="icon-box" style="margin-bottom:var(--sp-4);"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hand-heart"/></svg></div>
+          <h3 style="color:var(--c-primary);font-size:1.2rem;font-weight:700;margin-bottom:0.5rem;">Ibadah</h3>
+          <p style="color:#666;font-size:0.9rem;margin-bottom:0.75rem;">
+            Panduan praktis shalat, puasa, zakat, dan ibadah harian yang sering ditanyakan mahasiswa.
+          </p>
+          <div class="category-module-count">4 modul tersedia</div>
+          <!-- Progress bar Ibadah -->
+          <div class="progress-wrap">
+            <div class="progress-fill" data-target="0" id="cat-bar-ibadah" style="width:0%;"></div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Kategori 3: Akhlak -->
+      <a href="#/kelas/akhlak" class="category-card-link">
+        <div class="card card-hover card-p reveal d3">
+          <div class="icon-box" style="margin-bottom:var(--sp-4);"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sparkles"/></svg></div>
+          <h3 style="color:var(--c-primary);font-size:1.2rem;font-weight:700;margin-bottom:0.5rem;">Akhlak</h3>
+          <p style="color:#666;font-size:0.9rem;margin-bottom:0.75rem;">
+            Etika Islam dalam pergaulan, media sosial, kampus, dan kehidupan modern sehari-hari.
+          </p>
+          <div class="category-module-count">3 modul tersedia</div>
+          <!-- Progress bar Akhlak -->
+          <div class="progress-wrap">
+            <div class="progress-fill" data-target="0" id="cat-bar-akhlak" style="width:0%;"></div>
+          </div>
+        </div>
+      </a>
+
+    </div>
+    <!-- End grid-3 kategori -->
+
+  </div>
+</section>
+<!-- End Learning Categories Section -->
+
+
+<!-- ================================================================
+     PROGRESS SECTION
+     Hanya ditampilkan untuk pengguna yang sudah pernah belajar.
+     Awalnya disembunyikan (display:none), ditampilkan oleh JS.
+================================================================ -->
+<section class="section" id="progress-section" style="display:none; background:var(--c-bg-alt);">
+  <div class="container">
+
+    <!-- Header seksi -->
+    <div class="section-header">
+      <h2>Progress Belajarmu</h2>
+      <p>Terus semangat! Setiap langkah kecil mendekatkanmu pada pemahaman yang lebih baik.</p>
+    </div>
+
+    <!-- Konten progress -->
+    <div class="progress-section-inner">
+
+      <!-- Ringkasan overview -->
+      <div class="progress-overview">
+        <div class="progress-overview-stat">
+          <div class="num" id="overall-pct-section">—</div>
+          <div class="lbl">Selesai Keseluruhan</div>
+        </div>
+        <div class="progress-overview-stat">
+          <div class="num" style="font-size:1.2rem;color:#888;" id="last-active-section">—</div>
+          <div class="lbl">Terakhir Aktif</div>
+        </div>
+      </div>
+
+      <!-- Detail progress per kategori -->
+      <div class="grid-3" style="margin-top:1.5rem;">
+
+        <!-- Progress Akidah -->
+        <div class="card card-p">
+          <div style="font-weight:700;color:var(--c-primary);margin-bottom:0.75rem;"><svg class="ic ic-t" aria-hidden="true" focusable="false"><use href="#i-landmark"/></svg>Akidah</div>
+          <div class="progress-wrap" style="margin-bottom:0.5rem;">
+            <div class="progress-fill" id="sec-bar-akidah" style="width:0%;"></div>
+          </div>
+          <div style="font-size:0.85rem;color:#888;" id="sec-pct-akidah">0% selesai</div>
+        </div>
+
+        <!-- Progress Ibadah -->
+        <div class="card card-p">
+          <div style="font-weight:700;color:var(--c-primary);margin-bottom:0.75rem;"><svg class="ic ic-t" aria-hidden="true" focusable="false"><use href="#i-hand-heart"/></svg>Ibadah</div>
+          <div class="progress-wrap" style="margin-bottom:0.5rem;">
+            <div class="progress-fill" id="sec-bar-ibadah" style="width:0%;"></div>
+          </div>
+          <div style="font-size:0.85rem;color:#888;" id="sec-pct-ibadah">0% selesai</div>
+        </div>
+
+        <!-- Progress Akhlak -->
+        <div class="card card-p">
+          <div style="font-weight:700;color:var(--c-primary);margin-bottom:0.75rem;"><svg class="ic ic-t" aria-hidden="true" focusable="false"><use href="#i-sparkles"/></svg>Akhlak</div>
+          <div class="progress-wrap" style="margin-bottom:0.5rem;">
+            <div class="progress-fill" id="sec-bar-akhlak" style="width:0%;"></div>
+          </div>
+          <div style="font-size:0.85rem;color:#888;" id="sec-pct-akhlak">0% selesai</div>
+        </div>
+
+      </div>
+
+      <!-- CTA lanjutkan belajar -->
+      <div style="text-align:center;margin-top:2rem;">
+        <a href="#/kelas" class="btn btn-primary btn-lg">Lanjutkan Belajar <svg class="ic ic-arrow ic-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+<!-- End Progress Section -->
+
+
+<!-- ================================================================
+     TEAM SECTION
+     Profil anggota Kelompok 8 UNNES yang membuat TemanIslam
+================================================================ -->
+<section class="team-section" id="tim">
+  <div class="container">
+
+    <!-- Header seksi -->
+    <div class="section-header reveal">
+      <h2>Tim Pembuat</h2>
+      <p>Dibuat dengan semangat oleh Kelompok 8 — mahasiswa UNNES yang peduli pendidikan Islam.</p>
+    </div>
+
+    <!-- Grid tim 4 orang -->
+    <div class="team-grid">
+
+      <!-- Anggota 1: Raza -->
+      <div class="team-card reveal d1">
+        <div class="team-avatar">R</div>
+        <div class="team-name">Raza</div>
+        <div class="team-role">Ketua Kelompok</div>
+      </div>
+
+      <!-- Anggota 2: Jelita -->
+      <div class="team-card reveal d2">
+        <div class="team-avatar" style="background:linear-gradient(135deg,#7c5cbf,#a67ee0);">J</div>
+        <div class="team-name">Jelita</div>
+        <div class="team-role">Desain & Konten</div>
+      </div>
+
+      <!-- Anggota 3: Destha -->
+      <div class="team-card reveal d3">
+        <div class="team-avatar" style="background:linear-gradient(135deg,#F5CF00,#f5c060);">D</div>
+        <div class="team-name">Destha</div>
+        <div class="team-role">Pengembang Web</div>
+      </div>
+
+      <!-- Anggota 4: Ariq -->
+      <div class="team-card reveal d4">
+        <div class="team-avatar" style="background:linear-gradient(135deg,#2a7abd,#4da6e8);">A</div>
+        <div class="team-name">Ariq</div>
+        <div class="team-role">Riset & Materi</div>
+      </div>
+
+    </div>
+    <!-- End team-grid -->
+
+  </div>
+</section>
+<!-- End Team Section -->
+
+
+<!-- ================================================================
+     CTA SECTION
+     Ajakan akhir untuk mulai atau melanjutkan belajar
+================================================================ -->
+<section class="cta-section">
+  <div class="container">
+    <h2 class="reveal">Siap Memulai?</h2>
+    <p class="reveal d1">
+      Bergabunglah dan mulai perjalanan belajar Islammu sekarang.
+      Gratis, mudah, dan bisa diakses kapan saja.
+    </p>
+    <!-- Dua tombol aksi utama -->
+    <div class="cta-actions reveal d2">
+      <a href="#/kelas" class="btn btn-white btn-lg">Mulai dari Kelas</a>
+      <a href="#/lab" class="btn btn-outline-white btn-lg">Coba Lab Situasi</a>
+    </div>
+  </div>
+</section>
+<!-- End CTA Section -->
+
+
+<!-- ================================================================
+     FOOTER
+     Informasi & navigasi bawah halaman, 4 kolom
+================================================================ -->
+
+    </div>
+
+    <!-- ################ HALAMAN: KELAS ################ -->
+    <div class="view" id="view-kelas" data-route="kelas" data-title="Kelas Singkat — TemanIslam" aria-label="Kelas">
+
+
+  <!-- ===========================================================
+       PAGE HERO — Banner halaman Kelas
+       Teknik: CSS gradient, badge, responsive typography
+  =========================================================== -->
+  <section class="page-hero">
+    <div class="container">
+      <!-- Badge atas -->
+      <div class="badge-hero"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Kelas Singkat Interaktif</div>
+
+      <!-- Judul utama -->
+      <h1>Materi Islam Dasar, Bertahap &amp; Mendalam</h1>
+
+      <!-- Deskripsi -->
+      <p>
+        Pelajari Akidah, Ibadah, dan Akhlak melalui modul interaktif yang disusun khusus
+        untuk mahasiswa. Setiap modul dilengkapi dalil, contoh nyata, dan latihan kuis.
+        Belajar kapan saja, di mana saja — gratis!
+      </p>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       KELAS MAIN SECTION
+       Teknik: CSS Grid 2 kolom (konten + sidebar)
+  =========================================================== -->
+  <section style="padding: var(--sp-16) 0;">
+    <div class="container">
+      <!-- Grid utama: kiri = tab modul, kanan = sidebar -->
+      <div class="kelas-layout">
+
+        <!-- =====================================================
+             AREA KIRI: Tab-based Module List
+        ===================================================== -->
+        <div>
+          <!-- Tab Navigation -->
+          <div class="tab-nav" role="tablist" aria-label="Kategori Materi">
+            <button class="tab-btn active" data-tab="akidah" role="tab" aria-selected="true" aria-controls="tab-akidah">
+              <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-landmark"/></svg> Akidah
+            </button>
+            <button class="tab-btn" data-tab="ibadah" role="tab" aria-selected="false" aria-controls="tab-ibadah">
+              <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hand-heart"/></svg> Ibadah
+            </button>
+            <button class="tab-btn" data-tab="akhlak" role="tab" aria-selected="false" aria-controls="tab-akhlak">
+              <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg> Akhlak
+            </button>
+          </div>
+
+          <!-- ===================================================
+               TAB: AKIDAH (4 Modul)
+          =================================================== -->
+          <div class="tab-content active" id="tab-akidah" role="tabpanel">
+            <div class="module-list">
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL AKIDAH-1: Mengenal Allah SWT & Tauhid
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="akidah-1">
+                <!-- Header modul — klik untuk toggle accordion -->
+                <div class="module-header" onclick="toggleModule('akidah-1')" role="button" aria-expanded="false" aria-controls="akidah-1-body">
+                  <!-- Nomor modul (berubah jadi centang hijau saat selesai) -->
+                  <div class="module-num">1</div>
+
+                  <!-- Info modul -->
+                  <div class="module-info">
+                    <h4>Mengenal Allah SWT &amp; Konsep Tauhid</h4>
+                    <p>Fondasi utama keimanan seorang Muslim</p>
+                  </div>
+
+                  <!-- Meta: durasi + status -->
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 8 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-akidah-1">Belum Dimulai</span>
+                  </div>
+
+                  <!-- Tombol toggle (panah) -->
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <!-- Body modul (tersembunyi sampai di-klik) -->
+                <div class="module-body" id="akidah-1-body">
+                  <div class="module-body-inner">
+
+                    <!-- 1. Tujuan Pembelajaran -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Memahami pengertian Tauhid dan kedudukan pentingnya sebagai inti ajaran Islam</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Membedakan tiga jenis Tauhid (Rububiyah, Uluhiyah, Asma wa Sifat) beserta contoh penerapannya</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Menerapkan konsep Tauhid dalam kehidupan sehari-hari sebagai mahasiswa Muslim</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 2. Materi Inti -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <!-- Subbab 1 -->
+                      <div class="sub-section">
+                        <h5>Apa itu Tauhid?</h5>
+                        <p>
+                          <strong>Tauhid</strong> secara bahasa berasal dari kata <em>wahhada–yuwahhidu–tawhīdan</em> yang berarti
+                          "menjadikan sesuatu satu" atau "mengesakan". Dalam konteks Islam, Tauhid adalah keyakinan yang teguh
+                          bahwa <strong>Allah SWT adalah satu-satunya Tuhan yang berhak disembah</strong>, tidak ada sekutu
+                          bagi-Nya dalam zat, sifat, maupun perbuatan-Nya.
+                        </p>
+                        <p>
+                          Tauhid merupakan <strong>inti dan fondasi seluruh ajaran Islam</strong>. Semua ibadah, doa, harapan,
+                          dan ketergantungan hanya ditujukan kepada Allah semata. Tanpa Tauhid yang benar, semua amal ibadah
+                          tidak akan bernilai di sisi Allah.
+                        </p>
+                        <div class="info-box primary">
+                          <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Tahukah kamu?</h5>
+                          <p>
+                            Kata pertama yang diajarkan Nabi Muhammad ﷺ kepada umatnya adalah <strong>"Laa ilaaha illallah"</strong>
+                            — tiada Tuhan selain Allah. Inilah inti Tauhid yang menjadi syarat utama masuk Islam.
+                          </p>
+                        </div>
+                      </div>
+
+                      <!-- Subbab 2 -->
+                      <div class="sub-section">
+                        <h5>Tiga Jenis Tauhid</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">
+                            <div>
+                              <strong>Tauhid Rububiyah</strong> — Mengesakan Allah dalam hal penciptaan, pemeliharaan, dan
+                              penguasaan alam semesta. Keyakinan bahwa hanya Allah yang menciptakan langit dan bumi, menurunkan
+                              hujan, menghidupkan dan mematikan makhluk. Bahkan orang-orang musyrik Makkah pun mengakui jenis
+                              Tauhid ini (QS Az-Zukhruf: 9), namun pengakuan itu tidak cukup karena mereka tidak mengamalkan
+                              Tauhid Uluhiyah.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>Tauhid Uluhiyah</strong> — Mengesakan Allah dalam hal ibadah. Hanya Allah yang berhak
+                              mendapat segala bentuk penghambaan: shalat, doa, zakat, kurban, nazar, cinta dan takut yang
+                              sempurna. Inilah Tauhid yang menjadi inti dakwah para nabi dan yang paling banyak diingkari
+                              manusia. Lawan dari Tauhid ini adalah syirik — dosa yang tidak diampuni Allah jika dibawa mati.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>Tauhid Asma wa Sifat</strong> — Mengesakan Allah dalam nama-nama dan sifat-sifat-Nya.
+                              Kita menetapkan semua nama dan sifat yang Allah tetapkan untuk diri-Nya dalam Al-Qur'an dan
+                              hadis sahih, tanpa menyamakan dengan makhluk (<em>tamtsil</em>), tanpa meniadakannya (<em>ta'thil</em>),
+                              dan tanpa mempertanyakan hakikatnya (<em>takyif</em>).
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Subbab 3 -->
+                      <div class="sub-section">
+                        <h5>Mengapa Tauhid Sangat Penting?</h5>
+                        <p>
+                          Tauhid adalah <strong>syarat diterimanya amal</strong>. Tidak ada amal kebaikan yang diterima tanpa
+                          fondasi Tauhid yang benar. Tauhid juga memberikan ketenangan jiwa — seorang yang bertauhid tidak
+                          mudah putus asa karena ia tahu hanya Allah yang mengatur segalanya, dan Dia Maha Berkuasa mengubah
+                          keadaan. Dalam kehidupan modern, Tauhid membebaskan manusia dari "perbudakan" terhadap harta,
+                          jabatan, media sosial, dan opini manusia lain.
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- 3. Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ</div>
+                      <div class="dalil-latin">
+                        "Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakul lahū kufuwan aḥad."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> QS Al-Ikhlas: 1–4</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Katakanlah: Dialah Allah, Yang Maha Esa. Allah tempat meminta segala sesuatu. Dia tidak beranak
+                        dan tidak pula diperanakkan. Dan tidak ada sesuatu yang setara dengan Dia."</em>
+                      </p>
+                    </div>
+
+                    <!-- 4. Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Studi Kasus: Menghadapi Ujian Akhir Semester</h5>
+                        <p>
+                          Kamu menghadapi ujian skripsi besok. Perasaan cemas melanda — bagaimana respons seorang yang bertauhid?
+                        </p>
+                        <p>
+                          <strong>Tauhid Rububiyah</strong> mengingatkan: Allah yang mengatur hasil ujian, bukan semata dosen penguji.
+                          <strong>Tauhid Uluhiyah</strong> mendorong: berdoa dan shalat hajat hanya kepada Allah, bukan pergi ke
+                          "orang pintar". <strong>Tauhid Asma wa Sifat</strong> memberi ketenangan: Allah itu Al-Mujiib (Maha
+                          Mengabulkan) dan Al-'Alim (Maha Mengetahui) apa yang terbaik untukmu. Ketiga Tauhid ini bersatu
+                          membentuk sikap: <em>belajar maksimal + tawakal total</em>.
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- 5. Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Tauhid adalah mengesakan Allah dalam zat, sifat, dan ibadah — ini adalah inti ajaran Islam</div>
+                        <div class="summary-item">Ada tiga jenis Tauhid: Rububiyah (penciptaan), Uluhiyah (ibadah), Asma wa Sifat (nama &amp; sifat)</div>
+                        <div class="summary-item">Tauhid Uluhiyah adalah yang paling ditekankan karena menjadi syarat diterimanya seluruh amal</div>
+                        <div class="summary-item">Bertauhid berarti hanya bergantung kepada Allah — bebas dari rasa takut berlebihan kepada selain-Nya</div>
+                      </div>
+                    </div>
+
+                    <!-- 6. Tombol Aksi -->
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-akidah-1" onclick="markDone('akidah-1')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /akidah-1 -->
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL AKIDAH-2: Rukun Iman
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="akidah-2">
+                <div class="module-header" onclick="toggleModule('akidah-2')" role="button" aria-expanded="false">
+                  <div class="module-num">2</div>
+                  <div class="module-info">
+                    <h4>Rukun Iman: 6 Pilar Keimanan</h4>
+                    <p>Enam landasan kepercayaan seorang Muslim</p>
+                  </div>
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 10 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-akidah-2">Belum Dimulai</span>
+                  </div>
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <div class="module-body" id="akidah-2-body">
+                  <div class="module-body-inner">
+
+                    <!-- Tujuan Pembelajaran -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Menyebutkan dan menjelaskan keenam Rukun Iman beserta dalil masing-masing</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Memahami pengaruh iman kepada Qada dan Qadar terhadap sikap hidup sehari-hari</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Mengidentifikasi dampak nyata dari tiap Rukun Iman dalam konteks kehidupan mahasiswa</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Materi Inti -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <div class="sub-section">
+                        <h5>Enam Rukun Iman</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">
+                            <div>
+                              <strong>1. Iman kepada Allah</strong> — Meyakini keberadaan Allah, keesaan-Nya, dan semua sifat
+                              kesempurnaan-Nya. Ini adalah rukun paling mendasar yang menopang seluruh rukun lainnya. Iman
+                              kepada Allah bukan sekadar pengakuan lisan, melainkan keyakinan hati yang tercermin dalam amal
+                              perbuatan.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>2. Iman kepada Malaikat</strong> — Meyakini adanya malaikat sebagai makhluk Allah yang
+                              diciptakan dari cahaya, tidak memiliki nafsu, dan selalu taat kepada Allah. Di antara mereka ada
+                              Jibril (penyampai wahyu), Mikail (pengatur hujan), Israfil (peniup sangkakala), dan Izrail
+                              (pencabut nyawa). Dua malaikat selalu menyertai kita: Raqib dan Atid yang mencatat amal.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>3. Iman kepada Kitab-kitab Allah</strong> — Meyakini bahwa Allah menurunkan kitab suci
+                              kepada para nabi-Nya: Taurat (Nabi Musa), Zabur (Nabi Daud), Injil (Nabi Isa), dan Al-Qur'an
+                              (Nabi Muhammad ﷺ). Al-Qur'an adalah kitab terakhir yang dijaga Allah hingga hari kiamat dan
+                              menjadi pedoman hidup yang sempurna.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>4. Iman kepada Nabi dan Rasul</strong> — Meyakini para utusan Allah yang dipilih untuk
+                              menyampaikan wahyu-Nya. Jumlah nabi yang disebutkan Al-Qur'an ada 25. Nabi Muhammad ﷺ adalah
+                              nabi dan rasul terakhir (<em>khatamul anbiya</em>), tidak ada nabi setelah beliau.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>5. Iman kepada Hari Akhir</strong> — Meyakini akan datangnya hari kiamat, kebangkitan,
+                              perhitungan amal (<em>hisab</em>), timbangan (<em>mizan</em>), jembatan (<em>shirat</em>),
+                              surga, dan neraka. Keyakinan ini mendorong seseorang untuk selalu berbuat baik karena setiap
+                              perbuatan akan dipertanggungjawabkan.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>6. Iman kepada Qada dan Qadar</strong> — Meyakini bahwa segala sesuatu yang terjadi di
+                              alam semesta ini sudah ditentukan Allah sebelum penciptaan (<em>Qada</em>: ketentuan) dan
+                              dijalankan sesuai ilmu dan kehendak-Nya (<em>Qadar</em>: takdir). Ini bukan berarti pasif,
+                              melainkan mendorong kita untuk berusaha maksimal lalu bertawakal atas hasilnya.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">قَالَ: فَأَخْبِرْنِي عَنِ الإِيمَانِ. قَالَ: أَنْ تُؤْمِنَ بِاللهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ وَالْيَوْمِ الآخِرِ وَتُؤْمِنَ بِالْقَدَرِ خَيْرِهِ وَشَرِّهِ</div>
+                      <div class="dalil-latin">
+                        "Qāla: fa-akhbirnī 'anil-īmān. Qāla: an tu'mina billāhi wa malā'ikatihī wa kutubihī wa rusulihī wal-yaumil-ākhiri wa tu'mina bil-qadari khairihī wa sharrih."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Hadis Jibril — HR. Muslim, No. 8</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Jibril bertanya: Beritahukan aku tentang Iman. Nabi menjawab: Engkau beriman kepada Allah, para malaikat-Nya,
+                        kitab-kitab-Nya, para rasul-Nya, Hari Akhir, dan engkau beriman kepada takdir yang baik maupun yang buruk."</em>
+                      </p>
+                    </div>
+
+                    <!-- Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Studi Kasus: Nilai IPK Semester Ini Turun</h5>
+                        <p>
+                          Bayangkan kamu baru melihat transkrip nilai dan IPK-mu turun signifikan. Bagaimana iman kepada
+                          Qada dan Qadar membantu kamu menghadapi ini?
+                        </p>
+                        <p>
+                          Orang yang beriman kepada Qada-Qadar tidak akan <em>overthinking</em> atau putus asa.
+                          Ia akan berpikir: <em>"Ini sudah dalam ketentuan Allah, pasti ada hikmahnya."</em> Lalu ia
+                          segera bangkit — evaluasi cara belajar, perbaiki manajemen waktu, dan lebih giat di semester
+                          berikutnya. Bukan fatalis (menyerah pada nasib), tapi juga tidak reaktif berlebihan. Itulah
+                          buah iman kepada Qada dan Qadar yang sebenarnya.
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Rukun Iman ada 6: Allah, Malaikat, Kitab, Rasul, Hari Akhir, Qada &amp; Qadar</div>
+                        <div class="summary-item">Semua rukun iman saling terkait dan harus diyakini secara utuh — tidak boleh beriman sebagian saja</div>
+                        <div class="summary-item">Iman kepada Qada &amp; Qadar mendorong sikap optimis, rajin berusaha, dan tawakal — bukan pasrah buta</div>
+                        <div class="summary-item">Dasarnya adalah Hadis Jibril yang merangkum seluruh pilar keimanan Islam</div>
+                      </div>
+                    </div>
+
+                    <!-- Aksi -->
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-akidah-2" onclick="markDone('akidah-2')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /akidah-2 -->
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL AKIDAH-3: Asmaul Husna
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="akidah-3">
+                <div class="module-header" onclick="toggleModule('akidah-3')" role="button" aria-expanded="false">
+                  <div class="module-num">3</div>
+                  <div class="module-info">
+                    <h4>Asmaul Husna: Mengenal Allah Lewat Nama-Nya</h4>
+                    <p>99 nama indah Allah dan cara mengamalkannya</p>
+                  </div>
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 7 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-akidah-3">Belum Dimulai</span>
+                  </div>
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <div class="module-body" id="akidah-3-body">
+                  <div class="module-body-inner">
+
+                    <!-- Tujuan -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Memahami pengertian Asmaul Husna dan dalil perintah mengamalkannya</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Menghafal dan menjelaskan makna 10 nama utama Allah beserta implikasinya</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Mengamalkan Asmaul Husna dalam doa, zikir, dan perilaku sehari-hari</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Materi -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <div class="sub-section">
+                        <h5>Apa itu Asmaul Husna?</h5>
+                        <p>
+                          <strong>Asmaul Husna</strong> (الأسماء الحسنى) berarti "nama-nama yang baik/indah". Allah memiliki
+                          99 nama yang disebutkan dalam Al-Qur'an dan hadis, masing-masing mengandung makna sifat
+                          kesempurnaan Allah. Mengamalkan Asmaul Husna berarti: menghafal, memahami maknanya, dan
+                          menyesuaikan perilaku kita dengan makna nama tersebut.
+                        </p>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>10 Nama Utama &amp; Maknanya</h5>
+                        <div class="poin-list">
+                          <div class="poin-item"><div><strong>Ar-Rahman</strong> (الرحمن) — Maha Pengasih: kasih sayang Allah yang meliputi seluruh makhluk tanpa terkecuali di dunia ini</div></div>
+                          <div class="poin-item"><div><strong>Ar-Rahim</strong> (الرحيم) — Maha Penyayang: kasih sayang khusus Allah kepada orang-orang beriman di akhirat</div></div>
+                          <div class="poin-item"><div><strong>Al-Malik</strong> (الملك) — Maha Raja: Allah pemilik dan penguasa alam semesta yang sesungguhnya; semua kekuasaan manusia sifatnya sementara</div></div>
+                          <div class="poin-item"><div><strong>Al-Quddus</strong> (القدوس) — Maha Suci: Allah bebas dari segala kekurangan, aib, dan ketidaksempurnaan</div></div>
+                          <div class="poin-item"><div><strong>As-Salam</strong> (السلام) — Maha Pemberi Keselamatan: sumber kedamaian sejati; hanya dengan mengingat Allah hati menjadi tenang</div></div>
+                          <div class="poin-item"><div><strong>Al-'Alim</strong> (العليم) — Maha Mengetahui: Allah mengetahui segala hal, termasuk pikiran tersembunyi dan apa yang akan terjadi di masa depan</div></div>
+                          <div class="poin-item"><div><strong>Al-Ghaffar</strong> (الغفار) — Maha Pengampun: Allah senantiasa mengampuni dosa hamba yang bertaubat dengan tulus, berkali-kali</div></div>
+                          <div class="poin-item"><div><strong>Ar-Razzaq</strong> (الرزاق) — Maha Pemberi Rezeki: segala rezeki — harta, ilmu, kesehatan, waktu — berasal dari Allah semata</div></div>
+                          <div class="poin-item"><div><strong>Al-Mujiib</strong> (المجيب) — Maha Mengabulkan: Allah selalu mendengar dan mengabulkan doa hamba-Nya dengan cara terbaik menurut-Nya</div></div>
+                          <div class="poin-item"><div><strong>Al-Hakim</strong> (الحكيم) — Maha Bijaksana: semua ketetapan Allah mengandung hikmah, meski kita belum mampu memahaminya sepenuhnya</div></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا ۖ وَذَرُوا الَّذِينَ يُلْحِدُونَ فِي أَسْمَائِهِ ۚ سَيُجْزَوْنَ مَا كَانُوا يَعْمَلُونَ</div>
+                      <div class="dalil-latin">
+                        "Walillāhil-asmā'ul-ḥusnā fad'ūhu bihā wa dharūl-ladzīna yulḥidūna fī asmā'ih, sayujzauna mā kānū ya'malūn."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> QS Al-A'raf: 180</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Dan Allah memiliki Asmaul Husna (nama-nama yang terbaik), maka bermohonlah kepada-Nya dengan
+                        menyebut Asmaul Husna itu, dan tinggalkanlah orang-orang yang menyimpang dalam (menyebut) nama-nama-Nya."</em>
+                      </p>
+                    </div>
+
+                    <!-- Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Studi Kasus: Mengamalkan Al-Ghaffar Saat Berbuat Salah</h5>
+                        <p>
+                          Kamu pernah berbohong kepada dosen soal keterlambatan mengumpulkan tugas, lalu merasa bersalah
+                          dan malu. Bagaimana Asmaul Husna membantu?
+                        </p>
+                        <p>
+                          Ingat bahwa Allah adalah <strong>Al-Ghaffar</strong> (Maha Pengampun). Ini bukan alasan untuk
+                          meremehkan dosa, tapi motivasi untuk segera bertaubat tanpa harus berlarut dalam rasa putus asa.
+                          Langkahnya: (1) Istighfar dengan tulus, (2) niat tidak mengulangi, (3) jika memungkinkan, perbaiki
+                          kepada dosen. Lalu ingat juga <strong>At-Tawwab</strong> (Maha Penerima Taubat) — Allah selalu
+                          membuka pintu taubat selama nyawa belum di tenggorokan.
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Asmaul Husna adalah 99 nama-nama indah Allah yang mencerminkan kesempurnaan sifat-Nya</div>
+                        <div class="summary-item">Perintah mengamalkannya ada dalam QS Al-A'raf: 180 — berdoa dengan menyebut nama Allah yang sesuai</div>
+                        <div class="summary-item">Mengamalkan Asmaul Husna = menghafal + memahami makna + meneladaninya dalam sikap hidup</div>
+                        <div class="summary-item">Al-Ghaffar mengajarkan harapan; Al-'Alim mengajarkan kejujuran; Ar-Razzaq mengajarkan qana'ah</div>
+                      </div>
+                    </div>
+
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-akidah-3" onclick="markDone('akidah-3')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /akidah-3 -->
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL AKIDAH-4: Nabi & Rasul
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="akidah-4">
+                <div class="module-header" onclick="toggleModule('akidah-4')" role="button" aria-expanded="false">
+                  <div class="module-num">4</div>
+                  <div class="module-info">
+                    <h4>Nabi &amp; Rasul: Utusan Allah</h4>
+                    <p>Memahami peran, sifat, dan keteladanan para nabi</p>
+                  </div>
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 8 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-akidah-4">Belum Dimulai</span>
+                  </div>
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <div class="module-body" id="akidah-4-body">
+                  <div class="module-body-inner">
+
+                    <!-- Tujuan -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Membedakan pengertian Nabi dan Rasul beserta tugas masing-masing</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Menjelaskan 4 sifat wajib rasul dan menerapkannya dalam kehidupan kampus</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Mengenal para Nabi Ulul Azmi dan keteladanan ketabahan mereka</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Materi -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <div class="sub-section">
+                        <h5>Perbedaan Nabi dan Rasul</h5>
+                        <p>
+                          <strong>Nabi</strong> adalah manusia pilihan Allah yang mendapat wahyu untuk dirinya sendiri dan
+                          umatnya, namun tidak wajib menyampaikan risalah baru. <strong>Rasul</strong> adalah nabi yang
+                          mendapat wahyu berupa syariat (aturan/ajaran) baru dan diperintahkan untuk menyampaikannya
+                          kepada umat. Artinya, <em>semua rasul adalah nabi, namun tidak semua nabi adalah rasul</em>.
+                          Jumlah nabi disebutkan sangat banyak (ada riwayat 124.000), sedangkan rasul ada 313. Yang wajib
+                          kita ketahui adalah 25 nabi/rasul yang disebutkan dalam Al-Qur'an.
+                        </p>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>4 Sifat Wajib Rasul</h5>
+                        <div class="poin-list">
+                          <div class="poin-item"><div><strong>Siddiq (صِدِّيق)</strong> — Jujur/Benar: seluruh ucapan dan perbuatan rasul selalu benar, tidak pernah berdusta</div></div>
+                          <div class="poin-item"><div><strong>Amanah (أَمَانَة)</strong> — Dapat dipercaya: rasul selalu menjalankan amanah dengan sempurna, tidak pernah khianat</div></div>
+                          <div class="poin-item"><div><strong>Tabligh (تَبْلِيغ)</strong> — Menyampaikan: rasul menyampaikan seluruh wahyu Allah tanpa menyembunyikan sedikit pun</div></div>
+                          <div class="poin-item"><div><strong>Fathanah (فَطَانَة)</strong> — Cerdas: rasul memiliki kecerdasan luar biasa untuk memimpin umat dan menghadapi berbagai tantangan</div></div>
+                        </div>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>Ulul Azmi: 5 Nabi Pemilik Keteguhan Luar Biasa</h5>
+                        <div class="poin-list">
+                          <div class="poin-item"><div><strong>Nabi Nuh</strong> — Berdakwah selama 950 tahun dengan hasil yang sedikit, namun tetap istiqamah</div></div>
+                          <div class="poin-item"><div><strong>Nabi Ibrahim</strong> — Rela dibakar hidup-hidup dan menyembelih putra tercintanya demi ketaatan kepada Allah</div></div>
+                          <div class="poin-item"><div><strong>Nabi Musa</strong> — Memimpin Bani Israil melawan Firaun dengan keberanian dan keteguhan yang luar biasa</div></div>
+                          <div class="poin-item"><div><strong>Nabi Isa</strong> — Menghadapi penolakan keras dari kaum Yahudi namun tetap teguh menyebarkan ajaran tauhid</div></div>
+                          <div class="poin-item"><div><strong>Nabi Muhammad ﷺ</strong> — Menghadapi berbagai ujian (diboikot, diusir, kehilangan keluarga) dengan akhlak mulia</div></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">مَّا كَانَ مُحَمَّدٌ أَبَا أَحَدٍ مِّن رِّجَالِكُمْ وَلَٰكِن رَّسُولَ اللَّهِ وَخَاتَمَ النَّبِيِّينَ ۗ وَكَانَ اللَّهُ بِكُلِّ شَيْءٍ عَلِيمًا</div>
+                      <div class="dalil-latin">
+                        "Mā kāna Muḥammadun abā aḥadim mir-rijālikum walākin rasūlallāhi wa khātaman-nabiyyīn, wa kānallāhu bikulli syay'in 'alīmā."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> QS Al-Ahzab: 40</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Muhammad itu bukanlah bapak dari seorang laki-laki di antara kamu, tetapi dia adalah utusan Allah
+                        dan penutup para nabi. Dan Allah Maha Mengetahui segala sesuatu."</em>
+                      </p>
+                    </div>
+
+                    <!-- Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Studi Kasus: Meneladani Siddiq di Kampus</h5>
+                        <p>
+                          Kamu diminta teman untuk berbohong kepada dosen ("bilang aku sakit padahal tidak hadir"). Bagaimana
+                          sifat Siddiq memandumu?
+                        </p>
+                        <p>
+                          Siddiq berarti jujur dalam segala keadaan — bahkan saat jujur itu sulit dan tidak nyaman.
+                          Nabi Muhammad ﷺ dikenal sebagai <em>Al-Amin</em> (yang terpercaya) sejak sebelum menjadi nabi,
+                          karena kejujurannya. Sebagai mahasiswa yang meneladani rasul, kamu seharusnya menolak dengan
+                          sopan: <em>"Aku tidak bisa bohong, tapi aku bisa bantu kamu sendiri menjelaskan ke dosen."</em>
+                          Sikap siddiq membangun reputasi kepercayaan jangka panjang yang jauh lebih berharga.
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Semua rasul adalah nabi, tapi tidak semua nabi adalah rasul — perbedaannya pada tugas menyampaikan risalah baru</div>
+                        <div class="summary-item">4 sifat wajib rasul: Siddiq, Amanah, Tabligh, Fathanah — keempatnya bisa diteladani dalam kehidupan kampus</div>
+                        <div class="summary-item">Ulul Azmi adalah 5 rasul dengan tingkat keteguhan iman tertinggi: Nuh, Ibrahim, Musa, Isa, Muhammad ﷺ</div>
+                        <div class="summary-item">Nabi Muhammad ﷺ adalah nabi terakhir (khatamul anbiya) — tidak ada nabi setelah beliau</div>
+                      </div>
+                    </div>
+
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-akidah-4" onclick="markDone('akidah-4')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /akidah-4 -->
+
+            </div><!-- /module-list akidah -->
+          </div><!-- /tab-akidah -->
+
+          <!-- ===================================================
+               TAB: IBADAH (4 Modul)
+          =================================================== -->
+          <div class="tab-content" id="tab-ibadah" role="tabpanel">
+            <div class="module-list">
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL IBADAH-1: Rukun Islam
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="ibadah-1">
+                <div class="module-header" onclick="toggleModule('ibadah-1')" role="button" aria-expanded="false">
+                  <div class="module-num">1</div>
+                  <div class="module-info">
+                    <h4>Rukun Islam: 5 Pilar Utama</h4>
+                    <p>Fondasi praktik ibadah seorang Muslim</p>
+                  </div>
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 7 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-ibadah-1">Belum Dimulai</span>
+                  </div>
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <div class="module-body" id="ibadah-1-body">
+                  <div class="module-body-inner">
+
+                    <!-- Tujuan -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Menyebutkan kelima Rukun Islam dan menjelaskan makna masing-masing</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Memahami hubungan antar Rukun Islam sebagai satu kesatuan sistem ibadah</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Menganalisis bagaimana kelima pilar Islam membentuk karakter mahasiswa Muslim</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Materi -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <div class="sub-section">
+                        <h5>Lima Rukun Islam</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">
+                            <div>
+                              <strong>1. Syahadat</strong> (شَهَادَة) — Persaksian: mengucapkan dan meyakini bahwa "Laa
+                              ilaaha illallah, Muhammadar rasulullah" (Tiada Tuhan selain Allah, Muhammad adalah utusan Allah).
+                              Ini adalah pintu masuk Islam dan sumber motivasi seluruh ibadah. Tanpa syahadat, semua amal
+                              tidak bernilai ibadah.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>2. Shalat</strong> (صَلَاة) — Ibadah ritual wajib 5 waktu sehari sebagai "pertemuan"
+                              langsung antara hamba dan Tuhannya. Shalat adalah tiang agama; orang yang meninggalkan shalat
+                              seolah merobohkan agamanya sendiri. Shalat membentuk kedisiplinan, ketenangan jiwa, dan
+                              kesadaran bahwa kita selalu diawasi Allah.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>3. Zakat</strong> (زَكَاة) — Ibadah wajib berupa pembersihan harta dengan menyisihkan
+                              sebagian untuk yang berhak. Zakat bukan sekadar kewajiban sosial, tapi pembersihan diri dari
+                              sifat kikir dan cinta dunia berlebihan. Ada dua jenis: zakat mal (harta) dan zakat fitrah
+                              (jiwa/badan di akhir Ramadhan).
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>4. Puasa Ramadhan</strong> (صَوْم) — Menahan makan, minum, dan segala yang membatalkan
+                              dari terbit fajar hingga terbenam matahari selama bulan Ramadhan. Puasa adalah latihan jiwa,
+                              pengendalian nafsu, dan empati terhadap sesama yang kekurangan. Ramadhan juga bulan Al-Qur'an
+                              dan momentum terbaik untuk meningkatkan ibadah.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>5. Haji</strong> (حَج) — Berkunjung ke Baitullah (Ka'bah) di Makkah untuk melaksanakan
+                              serangkaian ibadah pada waktu tertentu (bulan Dzulhijjah), wajib bagi yang mampu sekali
+                              seumur hidup. Haji adalah puncak pengabdian diri kepada Allah — meninggalkan semua urusan
+                              dunia dan berkumpul bersama jutaan Muslim dari seluruh penjuru bumi sebagai satu umat.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">بُنِيَ الإِسْلَامُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لَا إِلَهَ إِلَّا اللهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللهِ، وَإِقَامِ الصَّلَاةِ، وَإِيتَاءِ الزَّكَاةِ، وَحَجِّ الْبَيْتِ، وَصَوْمِ رَمَضَانَ</div>
+                      <div class="dalil-latin">
+                        "Buniyal-islāmu 'alā khamsin: syahādati an lā ilāha illallāh wa anna Muḥammadan rasūlullāh, wa iqāmiṣ-ṣalāh, wa ītā'iz-zakāh, wa ḥajjil-bayt, wa ṣawmi ramaḍān."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Hadis Ibnu Umar — HR. Bukhari No. 8, Muslim No. 16</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Islam dibangun di atas lima (perkara): persaksian bahwa tiada Tuhan selain Allah dan Muhammad
+                        adalah utusan Allah, mendirikan shalat, menunaikan zakat, haji ke Baitullah, dan puasa Ramadhan."</em>
+                      </p>
+                    </div>
+
+                    <!-- Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Studi Kasus: Kelima Pilar Membentuk Karakter Mahasiswa</h5>
+                        <p>
+                          Bayangkan lima karakter ideal yang dibentuk oleh kelima Rukun Islam dalam dirimu sebagai mahasiswa:
+                        </p>
+                        <p>
+                          <strong>Syahadat</strong> memberimu identitas yang jelas — kamu tahu untuk apa kamu hidup.
+                          <strong>Shalat</strong> melatihmu disiplin dan manajemen waktu (5 kali sehari, tepat waktu).
+                          <strong>Zakat</strong> menumbuhkan kepedulian sosial dan jiwa berbagi — anti-egois.
+                          <strong>Puasa</strong> melatih pengendalian diri dan empati kepada yang kesulitan.
+                          <strong>Haji</strong> menginspirasi cita-cita dan kerendahan hati di hadapan Allah.
+                          Kelima pilar ini tidak terpisah — mereka saling memperkuat membentuk Muslim yang seimbang: religius, disiplin, sosial, dan berkarakter.
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Rukun Islam ada 5: Syahadat, Shalat, Zakat, Puasa Ramadhan, Haji — ini adalah pilar praktik Islam</div>
+                        <div class="summary-item">Dasarnya adalah hadis Ibnu Umar yang diriwayatkan Bukhari-Muslim, salah satu hadis paling penting dalam Islam</div>
+                        <div class="summary-item">Kelima rukun saling melengkapi: syahadat (keyakinan), shalat (ritual), zakat (sosial), puasa (jiwa), haji (puncak)</div>
+                        <div class="summary-item">Mahasiswa Muslim yang mengamalkan Rukun Islam memiliki fondasi karakter yang kuat dan seimbang</div>
+                      </div>
+                    </div>
+
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-ibadah-1" onclick="markDone('ibadah-1')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /ibadah-1 -->
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL IBADAH-2: Shalat
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="ibadah-2">
+                <div class="module-header" onclick="toggleModule('ibadah-2')" role="button" aria-expanded="false">
+                  <div class="module-num">2</div>
+                  <div class="module-info">
+                    <h4>Shalat: Tiang Agama</h4>
+                    <p>Memahami shalat 5 waktu secara mendalam</p>
+                  </div>
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 12 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-ibadah-2">Belum Dimulai</span>
+                  </div>
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <div class="module-body" id="ibadah-2-body">
+                  <div class="module-body-inner">
+
+                    <!-- Tujuan -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Menghafal 5 waktu shalat berikut jumlah rakaat dan rentang waktunya</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Memahami syarat sah, rukun shalat, dan hal-hal yang membatalkan shalat</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Menerapkan tips praktis menjaga shalat tepat waktu di tengah jadwal kuliah yang padat</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Materi -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <div class="sub-section">
+                        <h5>5 Waktu Shalat Fardhu</h5>
+                        <!-- Tabel waktu shalat -->
+                        <table class="materi-table">
+                          <thead>
+                            <tr>
+                              <th>Shalat</th>
+                              <th>Rakaat</th>
+                              <th>Waktu Mulai</th>
+                              <th>Waktu Berakhir</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td><strong>Subuh</strong></td>
+                              <td>2 rakaat</td>
+                              <td>Fajar shadiq (sekitar 04:30-05:00)</td>
+                              <td>Terbit matahari</td>
+                            </tr>
+                            <tr>
+                              <td><strong>Dzuhur</strong></td>
+                              <td>4 rakaat</td>
+                              <td>Matahari tergelincir (sekitar 12:00)</td>
+                              <td>Bayangan sepanjang benda</td>
+                            </tr>
+                            <tr>
+                              <td><strong>Ashar</strong></td>
+                              <td>4 rakaat</td>
+                              <td>Bayangan 2× panjang benda (sekitar 15:00)</td>
+                              <td>Terbenam matahari</td>
+                            </tr>
+                            <tr>
+                              <td><strong>Maghrib</strong></td>
+                              <td>3 rakaat</td>
+                              <td>Matahari terbenam</td>
+                              <td>Hilangnya mega merah</td>
+                            </tr>
+                            <tr>
+                              <td><strong>Isya</strong></td>
+                              <td>4 rakaat</td>
+                              <td>Hilangnya mega merah (sekitar 19:30)</td>
+                              <td>Tengah malam (ideal), Subuh (darurat)</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>Syarat Sah Shalat</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">Suci dari hadas besar dan kecil (wudhu/mandi wajib)</div>
+                          <div class="poin-item">Suci badan, pakaian, dan tempat dari najis</div>
+                          <div class="poin-item">Menutup aurat (laki-laki: pusar–lutut; perempuan: seluruh tubuh kecuali wajah dan telapak tangan)</div>
+                          <div class="poin-item">Menghadap kiblat (arah Ka'bah di Makkah)</div>
+                          <div class="poin-item">Masuk waktu shalat</div>
+                          <div class="poin-item">Niat di dalam hati</div>
+                        </div>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>Rukun Shalat (Urutan)</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">Niat (bersamaan dengan takbiratul ihram)</div>
+                          <div class="poin-item">Takbiratul ihram (mengucapkan "Allahu Akbar" sambil mengangkat tangan)</div>
+                          <div class="poin-item">Berdiri (bagi yang mampu)</div>
+                          <div class="poin-item">Membaca Al-Fatihah di setiap rakaat</div>
+                          <div class="poin-item">Ruku' dengan tumakninah (tenang/diam sebentar)</div>
+                          <div class="poin-item">I'tidal (berdiri tegak setelah ruku') dengan tumakninah</div>
+                          <div class="poin-item">Sujud dua kali dengan tumakninah</div>
+                          <div class="poin-item">Duduk di antara dua sujud dengan tumakninah</div>
+                          <div class="poin-item">Tasyahud akhir</div>
+                          <div class="poin-item">Shalawat atas Nabi dalam tasyahud akhir</div>
+                          <div class="poin-item">Salam pertama (menoleh ke kanan)</div>
+                          <div class="poin-item">Tertib (urutan tidak boleh diacak)</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ وَقُومُوا لِلَّهِ قَانِتِينَ</div>
+                      <div class="dalil-latin">
+                        "Ḥāfiẓū 'alaṣ-ṣalawāti waṣ-ṣalātil-wusṭā, wa qūmū lillāhi qānitīn."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> QS Al-Baqarah: 238</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Jagalah semua shalat(mu), dan (peliharalah) shalat Wustha (Ashar). Berdirilah untuk Allah
+                        (dalam shalatmu) dengan khusyu'."</em>
+                      </p>
+                    </div>
+
+                    <!-- Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Tips: Shalat Tepat Waktu di Tengah Jadwal Kuliah Padat</h5>
+                        <p>Kuliah pagi, lab sore, deadline malam — bagaimana tetap shalat tepat waktu?</p>
+                        <p>
+                          <strong>Strategi 1 — Jadwalkan sebelum bukan sesudah:</strong> Lihat jadwal kuliah dan tandai jendela
+                          waktu Dzuhur & Ashar. Jadikan shalat sebagai "meeting dengan Allah" yang tidak bisa diundur.
+                          <strong>Strategi 2 — Gunakan alarm:</strong> Set alarm 10 menit sebelum waktu shalat masuk.
+                          <strong>Strategi 3 — Ketahui lokasi mushola:</strong> Survey semua mushola/masjid di kampus dan catat
+                          yang paling dekat dari ruang kelasmu.
+                          <strong>Strategi 4 — Shalat di awal waktu:</strong> Shalat di awal waktu adalah amalan yang paling
+                          dicintai Allah (HR. Bukhari-Muslim).
+                          <strong>Strategi 5 — Shalat jamaah:</strong> Pahalanya 27 kali lebih banyak dari shalat sendiri.
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Shalat fardhu ada 5 waktu: Subuh (2), Dzuhur (4), Ashar (4), Maghrib (3), Isya (4) — total 17 rakaat/hari</div>
+                        <div class="summary-item">Syarat sah shalat mencakup suci, menutup aurat, menghadap kiblat, masuk waktu, dan niat</div>
+                        <div class="summary-item">Tumakninah (tenang/diam sejenak) adalah rukun yang sering dilalaikan — shalat harus dilakukan dengan khusyu'</div>
+                        <div class="summary-item">Mahasiswa bisa menjaga shalat tepat waktu dengan manajemen jadwal yang cerdas dan komitmen personal</div>
+                      </div>
+                    </div>
+
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-ibadah-2" onclick="markDone('ibadah-2')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /ibadah-2 -->
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL IBADAH-3: Puasa Ramadhan
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="ibadah-3">
+                <div class="module-header" onclick="toggleModule('ibadah-3')" role="button" aria-expanded="false">
+                  <div class="module-num">3</div>
+                  <div class="module-info">
+                    <h4>Puasa Ramadhan: Latihan Jiwa</h4>
+                    <p>Hukum, hikmah, dan tips puasa bagi mahasiswa</p>
+                  </div>
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 9 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-ibadah-3">Belum Dimulai</span>
+                  </div>
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <div class="module-body" id="ibadah-3-body">
+                  <div class="module-body-inner">
+
+                    <!-- Tujuan -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Memahami hukum, syarat wajib, dan syarat sah puasa Ramadhan</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Menjelaskan hal-hal yang membatalkan puasa dan cara menggantinya (qadha/fidyah)</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Memanfaatkan Ramadhan sebagai momentum produktivitas dan peningkatan diri</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Materi -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <div class="sub-section">
+                        <h5>Hukum &amp; Syarat Wajib Puasa</h5>
+                        <p>
+                          Puasa Ramadhan hukumnya <strong>wajib</strong> bagi setiap Muslim. Syarat wajib puasa:
+                          (1) Islam, (2) Baligh, (3) Berakal sehat, (4) Mampu berpuasa (tidak sakit/tua renta),
+                          (5) Mukim (tidak sedang dalam perjalanan jauh). Yang tidak wajib puasa: anak kecil, orang gila,
+                          orang sakit kronis, musafir, wanita hamil/menyusui (dengan ketentuan ganti).
+                        </p>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>Hal yang Membatalkan Puasa</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">Makan dan minum dengan sengaja (tidak sengaja/lupa tidak membatalkan)</div>
+                          <div class="poin-item">Jima' (hubungan suami-istri) di siang hari — wajib qadha + kafarat besar</div>
+                          <div class="poin-item">Muntah dengan sengaja</div>
+                          <div class="poin-item">Keluar haid atau nifas bagi wanita</div>
+                          <div class="poin-item">Murtad (keluar dari Islam)</div>
+                          <div class="poin-item">Gila atau hilang akal</div>
+                        </div>
+                        <div class="info-box primary" style="margin-top:var(--sp-3)">
+                          <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-alert"/></svg> Catatan Penting</h5>
+                          <p>
+                            Banyak yang salah kaprah: suntik, donor darah, sikat gigi dengan pasta, obat tetes mata/telinga,
+                            dan berkumur tidak membatalkan puasa (selama tidak ada yang tertelan masuk ke dalam). Periksa
+                            dengan ulama jika ragu.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>Hikmah Puasa Ramadhan</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">Melatih pengendalian diri dan nafsu — termasuk nafsu makan, amarah, bicara buruk</div>
+                          <div class="poin-item">Menumbuhkan empati kepada fakir miskin yang sering merasakan lapar</div>
+                          <div class="poin-item">Pembersihan jiwa dan peningkatan kualitas ibadah (shalat malam, tilawah, sedekah)</div>
+                          <div class="poin-item">Detoksifikasi tubuh secara alami — manfaat kesehatan yang diakui secara ilmiah</div>
+                          <div class="poin-item">Mempererat silaturahmi melalui buka bersama dan sahur bersama keluarga</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ</div>
+                      <div class="dalil-latin">
+                        "Yā ayyuhal-ladzīna āmanū kutiba 'alaykumuṣ-ṣiyāmu kamā kutiba 'alal-ladzīna min qablikum la'allakum tattaqūn."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> QS Al-Baqarah: 183</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Wahai orang-orang yang beriman! Diwajibkan atas kamu berpuasa sebagaimana diwajibkan atas
+                        orang sebelum kamu, agar kamu bertakwa."</em>
+                      </p>
+                    </div>
+
+                    <!-- Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Tips: Ramadhan Produktif untuk Mahasiswa</h5>
+                        <p>
+                          Banyak mahasiswa merasa "lemas" di Ramadhan dan produktivitas turun. Padahal bisa sebaliknya!
+                        </p>
+                        <p>
+                          <strong>Manajemen waktu Ramadhan:</strong> Gunakan waktu pagi setelah Subuh (pukul 04:30–07:00)
+                          untuk belajar — ini adalah waktu paling produktif dan segar. Hindari rebahan setelah sahur.
+                          <strong>Tidur siang singkat</strong> (20–30 menit) untuk mengisi ulang energi.
+                          <strong>Buka puasa sederhana</strong> — jangan balas dendam makan berlebihan, ini justru membuat
+                          lemas. <strong>Manfaatkan momentum spiritual:</strong> Baca Al-Qur'an minimal 1 halaman/hari,
+                          shalat tarawih, dan perbanyak doa — ini membangun kebiasaan yang bisa berlanjut setelah Ramadhan.
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Puasa Ramadhan wajib bagi Muslim yang baligh, berakal, mampu, dan mukim</div>
+                        <div class="summary-item">Yang membatalkan puasa: makan-minum sengaja, jima', muntah sengaja, haid/nifas</div>
+                        <div class="summary-item">Hikmah utama puasa: taqwa, pengendalian diri, empati, dan peningkatan spiritual</div>
+                        <div class="summary-item">Ramadhan bisa jadi bulan paling produktif jika dikelola dengan manajemen waktu yang tepat</div>
+                      </div>
+                    </div>
+
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-ibadah-3" onclick="markDone('ibadah-3')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /ibadah-3 -->
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL IBADAH-4: Zakat, Infaq & Sedekah
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="ibadah-4">
+                <div class="module-header" onclick="toggleModule('ibadah-4')" role="button" aria-expanded="false">
+                  <div class="module-num">4</div>
+                  <div class="module-info">
+                    <h4>Zakat, Infaq &amp; Sedekah</h4>
+                    <p>Ibadah harta dan kepedulian sosial Islam</p>
+                  </div>
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 8 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-ibadah-4">Belum Dimulai</span>
+                  </div>
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <div class="module-body" id="ibadah-4-body">
+                  <div class="module-body-inner">
+
+                    <!-- Tujuan -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Membedakan zakat, infaq, dan sedekah dari segi hukum, ukuran, dan penerima</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Menjelaskan 8 golongan penerima zakat (asnaf) sesuai Al-Qur'an</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Memahami cara mahasiswa berpartisipasi dalam ibadah zakat dan sedekah</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Materi -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <div class="sub-section">
+                        <h5>Perbedaan Zakat, Infaq, &amp; Sedekah</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">
+                            <div>
+                              <strong>Zakat (زَكَاة)</strong> — Hukum: <em>Wajib</em>. Ukuran: ditentukan secara spesifik
+                              (nisab dan haul). Penerima: hanya 8 asnaf yang disebutkan Al-Qur'an. Ada dua jenis:
+                              <em>Zakat Fitrah</em> (wajib tiap Ramadhan, 2,5 kg beras atau senilai per jiwa) dan
+                              <em>Zakat Mal</em> (2,5% dari harta yang mencapai nisab setelah satu tahun).
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>Infaq (إِنفَاق)</strong> — Hukum: <em>Sunnah/Wajib</em> (tergantung konteks).
+                              Ukuran: bebas, tidak ada batasan minimum atau maksimum. Bisa diberikan kepada siapa saja
+                              sesuai kebutuhan. Infaq wajib adalah nafkah kepada keluarga; infaq sunnah adalah sumbangan
+                              untuk kebaikan umum.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>Sedekah (صَدَقَة)</strong> — Hukum: <em>Sunnah</em>. Sangat fleksibel — bisa berupa
+                              uang, makanan, tenaga, ilmu, bahkan senyuman. "Senyummu kepada saudaramu adalah sedekah"
+                              (HR. Tirmidzi). Sedekah tidak terbatas pada harta dan tidak ada batasan penerima.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>8 Golongan Penerima Zakat (Asnaf)</h5>
+                        <div class="poin-list">
+                          <div class="poin-item"><div><strong>1. Fakir</strong> — Orang yang tidak memiliki harta dan penghasilan sama sekali</div></div>
+                          <div class="poin-item"><div><strong>2. Miskin</strong> — Orang yang memiliki sedikit harta namun tidak mencukupi kebutuhan dasarnya</div></div>
+                          <div class="poin-item"><div><strong>3. Amil</strong> — Panitia/pengelola zakat yang bertugas mengumpulkan dan mendistribusikan zakat</div></div>
+                          <div class="poin-item"><div><strong>4. Mualaf</strong> — Orang yang baru masuk Islam atau yang hatinya perlu dijinakkan untuk memperkuat keimanan</div></div>
+                          <div class="poin-item"><div><strong>5. Riqab</strong> — Hamba sahaya yang ingin memerdekakan diri (konteks modern: beasiswa pembebasan dari "perbudakan" ekonomi)</div></div>
+                          <div class="poin-item"><div><strong>6. Gharim</strong> — Orang yang terlilit hutang untuk kebutuhan yang halal dan tidak mampu melunasinya</div></div>
+                          <div class="poin-item"><div><strong>7. Fisabilillah</strong> — Orang yang berjuang di jalan Allah (dakwah, pendidikan Islam, dll)</div></div>
+                          <div class="poin-item"><div><strong>8. Ibnu Sabil</strong> — Musafir yang kehabisan bekal dalam perjalanan yang diizinkan syariat</div></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ وَالْمَسَاكِينِ وَالْعَامِلِينَ عَلَيْهَا وَالْمُؤَلَّفَةِ قُلُوبُهُمْ وَفِي الرِّقَابِ وَالْغَارِمِينَ وَفِي سَبِيلِ اللَّهِ وَابْنِ السَّبِيلِ</div>
+                      <div class="dalil-latin">
+                        "Innamaṣ-ṣadaqātu lil-fuqarā'i wal-masākīni wal-'āmilīna 'alayhā wal-mu'allafati qulūbuhum wa fir-riqābi wal-ghārimīna wa fī sabīlillāhi wabnis-sabīl."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> QS At-Taubah: 60</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Sesungguhnya zakat itu hanyalah untuk orang-orang fakir, orang miskin, amil zakat, yang
+                        dilunakkan hatinya (mualaf), untuk (memerdekakan) hamba sahaya, untuk (membebaskan) orang yang
+                        berhutang, untuk jalan Allah, dan untuk orang yang sedang dalam perjalanan."</em>
+                      </p>
+                    </div>
+
+                    <!-- Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Studi Kasus: Mahasiswa &amp; Zakat Fitrah dari Uang Saku</h5>
+                        <p>
+                          Raza, mahasiswa semester 4, tinggal di kos dan hanya punya uang saku Rp 800.000/bulan dari
+                          orang tuanya. Apakah ia wajib zakat fitrah?
+                        </p>
+                        <p>
+                          <strong>Jawabannya: Ya, wajib.</strong> Zakat fitrah wajib bagi setiap Muslim yang memiliki
+                          kelebihan makanan pada malam hari raya Idul Fitri. Besarannya sekitar 2,5 kg beras atau
+                          Rp 35.000–50.000 (tergantung harga beras lokal). Ini sangat terjangkau dari uang saku.
+                          Raza bisa mengalokasikan dari uang saku dan membayarnya di lembaga zakat resmi atau
+                          langsung ke panitia masjid. Ini bukan soal jumlah, tapi soal kepatuhan ibadah.
+                          Selain itu, ia bisa mulai membiasakan <em>sedekah harian</em> walau hanya Rp 1.000–2.000
+                          per hari — kebiasaan kecil yang berdampak besar bagi jiwa dan keberkahan rezeki.
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Zakat wajib (ada nisab &amp; haul), infaq lebih fleksibel, sedekah paling luas cakupannya</div>
+                        <div class="summary-item">8 asnaf penerima zakat disebutkan langsung dalam QS At-Taubah: 60 — wajib dipatuhi</div>
+                        <div class="summary-item">Mahasiswa wajib zakat fitrah Ramadhan walau dengan uang saku minimal</div>
+                        <div class="summary-item">Sedekah bisa berupa apapun: uang, tenaga, ilmu, doa, bahkan senyum — tidak ada alasan untuk tidak bersedekah</div>
+                      </div>
+                    </div>
+
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-ibadah-4" onclick="markDone('ibadah-4')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /ibadah-4 -->
+
+            </div><!-- /module-list ibadah -->
+          </div><!-- /tab-ibadah -->
+
+          <!-- ===================================================
+               TAB: AKHLAK (3 Modul)
+          =================================================== -->
+          <div class="tab-content" id="tab-akhlak" role="tabpanel">
+            <div class="module-list">
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL AKHLAK-1: Akhlakul Karimah
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="akhlak-1">
+                <div class="module-header" onclick="toggleModule('akhlak-1')" role="button" aria-expanded="false">
+                  <div class="module-num">1</div>
+                  <div class="module-info">
+                    <h4>Akhlakul Karimah: Budi Pekerti Mulia</h4>
+                    <p>Membangun karakter Muslim yang unggul dan beretika</p>
+                  </div>
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 8 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-akhlak-1">Belum Dimulai</span>
+                  </div>
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <div class="module-body" id="akhlak-1-body">
+                  <div class="module-body-inner">
+
+                    <!-- Tujuan -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Memahami definisi akhlak dalam Islam dan perbedaannya dengan konsep etika umum</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Menjelaskan dan mencontohkan sifat-sifat akhlakul karimah utama dalam Islam</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Menerapkan akhlak mulia dalam konteks kehidupan kampus modern</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Materi -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <div class="sub-section">
+                        <h5>Apa itu Akhlak?</h5>
+                        <p>
+                          <strong>Akhlak</strong> (أَخْلَاق) berasal dari kata <em>khuluq</em>, berarti watak, tabiat,
+                          atau kepribadian bawaan. Dalam Islam, akhlak adalah <strong>sifat-sifat yang tertanam kuat
+                          dalam jiwa</strong> sehingga menimbulkan perbuatan secara spontan tanpa perlu dipikir dulu.
+                          Akhlakul Karimah berarti budi pekerti yang mulia dan terpuji.
+                        </p>
+                        <div class="info-box primary">
+                          <h5>Akhlak vs Etika</h5>
+                          <p>
+                            <strong>Etika</strong> bersumber dari akal dan norma sosial manusia — bisa berubah sesuai budaya
+                            dan zaman. <strong>Akhlak Islam</strong> bersumber dari wahyu Al-Qur'an dan sunnah Nabi — bersifat
+                            universal, abadi, dan berorientasi pada ridha Allah, bukan penilaian manusia semata.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>Sifat-Sifat Akhlakul Karimah</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">
+                            <div>
+                              <strong>Siddiq (Jujur)</strong> — Berkata benar dalam segala keadaan, tidak berbohong walau
+                              sekedar bercanda serius. Kejujuran adalah fondasi kepercayaan dalam relasi apapun: pertemanan,
+                              akademik, profesional.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>Amanah (Dapat Dipercaya)</strong> — Menjaga titipan, menepati janji, dan menjalankan
+                              tanggung jawab dengan sepenuh hati. Mahasiswa yang amanah adalah yang mengerjakan tugas sendiri
+                              (tidak plagiat) dan datang tepat waktu.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>Sabar (Kesabaran)</strong> — Menahan diri dari keluhan, amarah, dan tindakan terburu-buru
+                              ketika menghadapi kesulitan. Sabar bukan pasif — sabar itu aktif dan penuh tekad untuk tetap
+                              melakukan yang benar walau berat.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>Syukur (Rasa Terima Kasih)</strong> — Mengakui dan menghargai setiap nikmat Allah,
+                              menggunakannya dengan baik, dan tidak kufur nikmat. Mahasiswa yang bersyukur tidak
+                              membanding-bandingkan nasibnya dengan orang lain di media sosial.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>Tawadhu' (Rendah Hati)</strong> — Tidak sombong meski memiliki kelebihan. Nabi ﷺ
+                              bersabda: "Barang siapa yang tawadhu' kepada Allah, niscaya Allah akan mengangkat derajatnya."
+                              Mahasiswa yang tawadhu' mau belajar dari siapapun dan tidak meremehkan orang lain.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">إِنَّمَا بُعِثْتُ لِأُتَمِّمَ مَكَارِمَ الأَخْلَاقِ</div>
+                      <div class="dalil-latin">
+                        "Innamā bu'ithtu liutammima makārimal-akhlāq."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> HR. Ahmad No. 8952, Al-Hakim — Sahih</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Sesungguhnya aku diutus hanya untuk menyempurnakan akhlak yang mulia."</em>
+                        — Sabda Nabi Muhammad ﷺ. Ini menunjukkan bahwa akhlak adalah inti dan puncak misi kenabian.
+                      </p>
+                    </div>
+
+                    <!-- Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Studi Kasus: Akhlak Mulia di Lingkungan Kampus Modern</h5>
+                        <p>
+                          Kampus modern penuh tekanan: persaingan nilai, drama pertemanan, dosen yang sulit, dan tuntutan
+                          organisasi. Bagaimana akhlakul karimah diterapkan?
+                        </p>
+                        <p>
+                          <strong>Saat presentasi kelompok</strong> dan temanmu melakukan kesalahan: tawadhu' membuatmu
+                          tidak menertawainya di depan kelas. <strong>Saat mendapat nilai tinggi</strong>: syukur
+                          membuatmu tidak pamer di grup WhatsApp. <strong>Saat tugas menumpuk</strong>: sabar membuatmu
+                          tetap tenang dan terencana. <strong>Saat diminta meminjamkan catatan</strong>: amanah membuatmu
+                          mengembalikannya tepat waktu. <em>Akhlak bukan hanya di masjid — ia paling terlihat justru di
+                          saat-saat biasa seperti ini.</em>
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Akhlak adalah sifat jiwa yang spontan menghasilkan perbuatan baik — berbeda dari etika yang berbasis akal semata</div>
+                        <div class="summary-item">Nabi Muhammad ﷺ diutus untuk menyempurnakan akhlak — ini misi tertinggi kenabian</div>
+                        <div class="summary-item">5 sifat utama: Siddiq, Amanah, Sabar, Syukur, Tawadhu' — kesemuanya sangat relevan di kehidupan kampus</div>
+                        <div class="summary-item">Akhlak mulia bukan pilihan situasional — ia harus konsisten di semua konteks: rumah, kampus, media sosial</div>
+                      </div>
+                    </div>
+
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-akhlak-1" onclick="markDone('akhlak-1')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /akhlak-1 -->
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL AKHLAK-2: Birrul Walidain
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="akhlak-2">
+                <div class="module-header" onclick="toggleModule('akhlak-2')" role="button" aria-expanded="false">
+                  <div class="module-num">2</div>
+                  <div class="module-info">
+                    <h4>Birrul Walidain: Berbakti kepada Orang Tua</h4>
+                    <p>Kedudukan, cara berbakti, dan dilema mahasiswa</p>
+                  </div>
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 7 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-akhlak-2">Belum Dimulai</span>
+                  </div>
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <div class="module-body" id="akhlak-2-body">
+                  <div class="module-body-inner">
+
+                    <!-- Tujuan -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Memahami makna Birrul Walidain dan kedudukan orang tua dalam ajaran Islam</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Menyebutkan cara-cara berbakti kepada orang tua yang bisa dilakukan mahasiswa</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Menyikapi dengan bijak dilema antara keinginan orang tua dan mimpi/jurusan pribadi</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Materi -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <div class="sub-section">
+                        <h5>Makna &amp; Kedudukan Birrul Walidain</h5>
+                        <p>
+                          <strong>Birrul Walidain</strong> (بِرُّ الوَالِدَيْن) secara harfiah berarti "berbuat baik kepada
+                          kedua orang tua". Dalam Islam, birrul walidain menempati kedudukan yang sangat tinggi — disebutkan
+                          langsung setelah perintah beribadah kepada Allah dalam banyak ayat Al-Qur'an, menunjukkan
+                          betapa pentingnya.
+                        </p>
+                        <p>
+                          Ridha Allah bergantung pada ridha orang tua, dan murka Allah bergantung pada murka orang tua
+                          (HR. Tirmidzi). Bahkan kepada orang tua yang bukan Muslim sekalipun, kita wajib berbuat baik
+                          selama mereka tidak menyuruh berbuat syirik (QS Luqman: 15).
+                        </p>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>Cara Berbakti kepada Orang Tua</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">Bicara dengan lemah lembut dan penuh hormat — tidak bersuara keras atau memotong pembicaraan</div>
+                          <div class="poin-item">Mendengarkan nasihat mereka dengan sabar, meski tidak selalu setuju</div>
+                          <div class="poin-item">Membantu pekerjaan rumah tanpa perlu diminta</div>
+                          <div class="poin-item">Menghubungi secara rutin jika tinggal jauh (kos/asrama) — minimal 2–3 kali seminggu</div>
+                          <div class="poin-item">Mendoakan mereka: "Rabbighfirlī wa liwālidayya warḥamhuma kamā rabbayānī ṣaghīrā"</div>
+                          <div class="poin-item">Membantu finansial semampu mungkin — walau hanya kiriman kecil, nilainya besar secara moral</div>
+                          <div class="poin-item">Tidak mempermalukan mereka di hadapan orang lain</div>
+                          <div class="poin-item">Jika mereka sudah wafat: doakan, lanjutkan amalan mereka, dan sambung silaturahmi dengan kerabat mereka</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ وَبِالْوَالِدَيْنِ إِحْسَانًا ۚ إِمَّا يَبْلُغَنَّ عِندَكَ الْكِبَرَ أَحَدُهُمَا أَوْ كِلَاهُمَا فَلَا تَقُل لَّهُمَا أُفٍّ وَلَا تَنْهَرْهُمَا وَقُل لَّهُمَا قَوْلًا كَرِيمًا</div>
+                      <div class="dalil-latin">
+                        "Wa qaḍā rabbuka allā ta'budū illā iyyāhu wa bil-wālidayni iḥsānā, immā yablughanna 'indakal-kibara aḥaduhumā aw kilāhumā falā taqul lahumā uffin wa lā tanharhumā wa qul lahumā qaulan karīmā."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> QS Al-Isra: 23–24</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Dan Tuhanmu telah memerintahkan agar kamu jangan menyembah selain Dia dan hendaklah berbuat
+                        baik kepada ibu bapak. Jika salah seorang di antara keduanya atau kedua-duanya sampai berusia
+                        lanjut dalam pemeliharaanmu, maka sekali-kali janganlah engkau mengatakan kepada keduanya
+                        perkataan 'ah' dan janganlah engkau membentak keduanya, dan ucapkanlah kepada keduanya
+                        perkataan yang baik."</em>
+                      </p>
+                    </div>
+
+                    <!-- Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Studi Kasus: Dilema Jurusan vs Keinginan Orang Tua</h5>
+                        <p>
+                          Orang tuamu ingin kamu ambil jurusan Kedokteran, tapi kamu bersemangat di Desain Grafis. Ini dilema
+                          nyata yang dihadapi banyak mahasiswa. Bagaimana Islam memandangnya?
+                        </p>
+                        <p>
+                          <strong>Islam tidak mewajibkan ketaatan buta</strong> — orang tua boleh dinasihati dengan cara yang
+                          baik jika keputusan mereka bukan dalam hal ibadah/akidah. Langkahnya:
+                          (1) <em>Dengarkan dulu</em> kekhawatiran orang tua sepenuhnya — mungkin ada kekhawatiran
+                          finansial yang valid. (2) <em>Paparkan dengan data</em> — tunjukkan prospek karier Desain Grafis
+                          yang nyata, bukan sekadar passion. (3) <em>Libatkan mereka</em> dalam proses memilih — ajak
+                          diskusi, bukan konfrontasi. (4) <em>Istikharah bersama</em> — shalat istikharah dan minta
+                          petunjuk Allah. Yang penting: komunikasikan dengan <em>qaulan karima</em> (perkataan mulia),
+                          bukan dengan kabur atau mendiamkan.
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Birrul Walidain diperintahkan langsung setelah tauhid — kedudukannya sangat tinggi dalam Islam</div>
+                        <div class="summary-item">Berbakti bukan berarti taat buta — ada batasnya jika menyuruh maksiat, namun tetap dengan cara yang baik</div>
+                        <div class="summary-item">Mahasiswa bisa birrul walidain dengan: menelepon rutin, berdoa, berprestasi, dan tidak mempermalukan mereka</div>
+                        <div class="summary-item">Konflik pendapat dengan orang tua diselesaikan dengan komunikasi hormat (qaulan karima), bukan konfrontasi</div>
+                      </div>
+                    </div>
+
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-akhlak-2" onclick="markDone('akhlak-2')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /akhlak-2 -->
+
+              <!-- ═══════════════════════════════════════════════
+                   MODUL AKHLAK-3: Akhlak Sosial
+              ═══════════════════════════════════════════════ -->
+              <div class="module-item" id="akhlak-3">
+                <div class="module-header" onclick="toggleModule('akhlak-3')" role="button" aria-expanded="false">
+                  <div class="module-num">3</div>
+                  <div class="module-info">
+                    <h4>Akhlak Sosial: Bermasyarakat dengan Baik</h4>
+                    <p>Hak tetangga, adab bergaul, akhlak media sosial</p>
+                  </div>
+                  <div class="module-meta">
+                    <span class="module-dur"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg> 9 mnt</span>
+                    <span class="status-chip status-not-started" id="chip-akhlak-3">Belum Dimulai</span>
+                  </div>
+                  <div class="module-toggle" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg></div>
+                </div>
+
+                <div class="module-body" id="akhlak-3-body">
+                  <div class="module-body-inner">
+
+                    <!-- Tujuan -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Tujuan Pembelajaran</h5>
+                      <div class="objectives-list">
+                        <div class="obj-item">
+                          <div class="obj-icon">1</div>
+                          <span>Memahami hak-hak tetangga dan adab bergaul dalam perspektif Islam</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">2</div>
+                          <span>Menjelaskan larangan ghibah, namimah, dan bohong beserta dampak sosialnya</span>
+                        </div>
+                        <div class="obj-item">
+                          <div class="obj-icon">3</div>
+                          <span>Menerapkan akhlak Islam dalam berinteraksi di media sosial dan lingkungan kampus</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Materi -->
+                    <div class="materi-section">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Materi Inti</h5>
+
+                      <div class="sub-section">
+                        <h5>Hak Tetangga dalam Islam</h5>
+                        <p>
+                          Nabi ﷺ bersabda: <em>"Jibril terus menerus berwasiat kepadaku tentang tetangga sampai aku mengira
+                          tetangga akan mendapat bagian warisan."</em> (HR. Bukhari-Muslim). Ini menunjukkan betapa
+                          pentingnya hak tetangga. Hak-hak tetangga mencakup:
+                        </p>
+                        <div class="poin-list">
+                          <div class="poin-item">Tidak menyakitinya — baik fisik, verbal, maupun dengan kebisingan</div>
+                          <div class="poin-item">Membantu saat ia kesulitan dan berbagi makanan atau kebaikan</div>
+                          <div class="poin-item">Menjaga rahasia dan aibnya, tidak menyebarkan ke orang lain</div>
+                          <div class="poin-item">Menoleransi gangguan kecil dengan sabar (tidak langsung ribut)</div>
+                          <div class="poin-item">Di kos: menghormati waktu istirahat, tidak berisik larut malam</div>
+                        </div>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>Larangan: Ghibah, Namimah, dan Bohong</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">
+                            <div>
+                              <strong>Ghibah (غِيبَة) — Menggunjing:</strong> Membicarakan kejelekan orang lain di
+                              belakang mereka, meski itu benar adanya. Nabi ﷺ mengibaratkannya dengan memakan daging
+                              bangkai saudara sendiri (QS Al-Hujurat: 12). Ghibah merusak persaudaraan dan menciptakan
+                              budaya saling curiga.
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>Namimah (نَمِيمَة) — Adu Domba:</strong> Menyampaikan ucapan seseorang kepada orang
+                              lain dengan tujuan merusak hubungan keduanya. Ini lebih berbahaya dari ghibah karena
+                              aktif merusak relasi. Pelaku namimah tidak akan masuk surga (HR. Bukhari-Muslim).
+                            </div>
+                          </div>
+                          <div class="poin-item">
+                            <div>
+                              <strong>Kadzib (كَذِب) — Bohong:</strong> Berbicara tidak sesuai fakta dengan sengaja.
+                              Nabi ﷺ bersabda: "Hendaklah kalian berlaku jujur, karena jujur membawa kepada kebaikan,
+                              dan kebaikan mengantarkan ke surga. Dan jauhilah dusta..." (HR. Bukhari-Muslim).
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="sub-section">
+                        <h5>Akhlak di Media Sosial</h5>
+                        <div class="poin-list">
+                          <div class="poin-item">Verifikasi informasi sebelum menyebarkan — jangan ikut menyebarkan hoaks</div>
+                          <div class="poin-item">Jaga privasi orang lain — tidak mengupload foto/video seseorang tanpa izin</div>
+                          <div class="poin-item">Hindari komentar negatif, bully, atau merendahkan — anggap setiap komentar akan dibaca di akhirat</div>
+                          <div class="poin-item">Jaga identitas diri — posting konten yang mencerminkan akhlak Islam, bukan hanya untuk pencitraan</div>
+                          <div class="poin-item">Batasi waktu scroll sosmed — gunakan energi untuk produktivitas yang lebih bermakna</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Dalil -->
+                    <div class="dalil-card">
+                      <div class="dalil-arabic">يَا أَيُّهَا الَّذِينَ آمَنُوا لَا يَسْخَرْ قَوْمٌ مِّن قَوْمٍ عَسَىٰ أَن يَكُونُوا خَيْرًا مِّنْهُمْ ... وَلَا تَجَسَّسُوا وَلَا يَغْتَب بَّعْضُكُم بَعْضًا ۚ أَيُحِبُّ أَحَدُكُمْ أَن يَأْكُلَ لَحْمَ أَخِيهِ مَيْتًا فَكَرِهْتُمُوهُ</div>
+                      <div class="dalil-latin">
+                        "Yā ayyuhal-ladzīna āmanū lā yaskhar qaumum min qaumin 'asā an yakūnū khayram minhum... wa lā tajassasū wa lā yaghtab ba'ḍukum ba'ḍā, ayuḥibbu aḥadukum an ya'kula laḥma akhīhi maytā fa karihtumūh."
+                      </div>
+                      <div class="dalil-source"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> QS Al-Hujurat: 11–12</div>
+                      <p style="font-size:0.85rem;color:var(--c-text-2);margin-top:var(--sp-3);margin-bottom:0;">
+                        <em>"Wahai orang-orang yang beriman! Janganlah suatu kaum mengolok-olok kaum yang lain, (karena)
+                        boleh jadi mereka (yang diolok-olokkan) lebih baik dari mereka... janganlah kamu mencari-cari
+                        kesalahan orang lain dan janganlah ada di antara kamu yang menggunjing sebagian yang lain.
+                        Apakah ada di antara kamu yang suka memakan daging saudaranya yang sudah mati? Tentu kamu
+                        merasa jijik."</em>
+                      </p>
+                    </div>
+
+                    <!-- Contoh Penerapan -->
+                    <div class="materi-section" style="margin-top:var(--sp-5)">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg> Contoh Penerapan</h5>
+                      <div class="info-box success">
+                        <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Studi Kasus: Drama Pertemanan Kampus Secara Islami</h5>
+                        <p>
+                          Di grup WhatsApp angkatan, seseorang mulai bergosip tentang teman lain yang katanya "mencuri"
+                          pacar temanmu. Semua orang ikut-ikutan berkomentar. Bagaimana responmu sebagai Muslim?
+                        </p>
+                        <p>
+                          <strong>Langkah 1 — Diam &amp; tidak ikut-ikutan:</strong> Tidak membalas komentar gosip adalah
+                          bentuk menghindari ghibah. Diam lebih mulia dari ikut berkomentar negatif.
+                          <strong>Langkah 2 — Konfirmasi dulu:</strong> Jika kamu termasuk yang terdampak, hubungi orang
+                          yang bersangkutan langsung (bukan lewat perantara) untuk klarifikasi — ini mencegah namimah.
+                          <strong>Langkah 3 — Kalau perlu, nasihati dengan DM:</strong> Hubungi yang bergosip secara
+                          pribadi dan ajak untuk berhenti — tapi dengan cara yang baik dan empati, bukan menghakimi.
+                          <strong>Langkah 4 — Doakan semua pihak:</strong> Doa adalah solusi tanpa efek samping.
+                          <em>Muslim yang baik adalah yang menjaga lisan dan tangannya dari menyakiti orang lain.</em>
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Rangkuman -->
+                    <div class="info-box accent">
+                      <h5><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Rangkuman</h5>
+                      <div class="summary-list">
+                        <div class="summary-item">Hak tetangga sangat ditekankan Islam — termasuk penghuni kos, teman sekelompok, dan rekan seangkatan</div>
+                        <div class="summary-item">Ghibah, namimah, dan bohong adalah dosa lisan yang merusak persaudaraan dan wajib dihindari</div>
+                        <div class="summary-item">Media sosial adalah ladang ghibah modern — setiap postingan akan dipertanggungjawabkan di akhirat</div>
+                        <div class="summary-item">Konflik sosial diselesaikan dengan: diam dari ghibah, klarifikasi langsung, nasihat dengan empati, dan doa</div>
+                      </div>
+                    </div>
+
+                    <div class="module-actions">
+                      <button class="btn btn-primary btn-sm" id="btn-done-akhlak-3" onclick="markDone('akhlak-3')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Tandai Selesai</button>
+                      <a href="#/lab" class="btn btn-secondary btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Praktikkan di Lab</a>
+                      <a href="#/kuis" class="btn btn-ghost btn-sm"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Kuis</a>
+                    </div>
+
+                  </div>
+                </div>
+              </div><!-- /akhlak-3 -->
+
+            </div><!-- /module-list akhlak -->
+          </div><!-- /tab-akhlak -->
+
+        </div><!-- /area kiri -->
+
+        <!-- =====================================================
+             AREA KANAN: Sidebar Progres
+             Teknik: position:sticky, progress bar JS-driven
+        ===================================================== -->
+        <aside class="sticky-sidebar">
+
+          <!-- SIDEBAR CARD 1: Progress Belajar -->
+          <div class="sidebar-card">
+            <div class="sidebar-card-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg> Progres Belajar</div>
+
+            <!-- Progress Bar: Akidah -->
+            <div class="sb-progress-row">
+              <div class="sb-progress-label">
+                <span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-landmark"/></svg> Akidah</span>
+                <span id="sb-pct-akidah">0%</span>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-fill" id="sb-bar-akidah" style="width:0%"></div>
+              </div>
+            </div>
+
+            <!-- Progress Bar: Ibadah -->
+            <div class="sb-progress-row">
+              <div class="sb-progress-label">
+                <span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hand-heart"/></svg> Ibadah</span>
+                <span id="sb-pct-ibadah">0%</span>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-fill accent" id="sb-bar-ibadah" style="width:0%"></div>
+              </div>
+            </div>
+
+            <!-- Progress Bar: Akhlak -->
+            <div class="sb-progress-row">
+              <div class="sb-progress-label">
+                <span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg> Akhlak</span>
+                <span id="sb-pct-akhlak">0%</span>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-fill teal-light" id="sb-bar-akhlak" style="width:0%"></div>
+              </div>
+            </div>
+
+            <!-- Total counter -->
+            <div class="sb-total-counter">
+              <span class="sb-total-num" id="sb-total-done">0/11</span>
+              <span class="sb-total-label">modul selesai</span>
+            </div>
+
+            <!-- Tombol ke Kuis -->
+            <a href="#/kuis" class="btn btn-primary btn-block">
+              <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Lanjut ke Kuis
+            </a>
+          </div>
+
+          <!-- SIDEBAR CARD 2: Aktivitas Terkini -->
+          <div class="sidebar-card">
+            <div class="sidebar-card-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-zap"/></svg> Aktivitas Terkini</div>
+            <div id="sb-activity-list">
+              <!-- Diisi oleh JavaScript saat ada modul yang selesai -->
+              <div class="activity-empty">Belum ada modul yang diselesaikan. Mulai belajar sekarang!</div>
+            </div>
+          </div>
+
+          <!-- SIDEBAR CARD 3: Info Cepat -->
+          <div class="sidebar-card">
+            <div class="sidebar-card-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Info Kelas</div>
+            <div class="poin-list" style="margin:0">
+              <div class="poin-item">11 modul total (Akidah 4 · Ibadah 4 · Akhlak 3)</div>
+              <div class="poin-item">Tiap modul 7–12 menit baca</div>
+              <div class="poin-item">Dilengkapi dalil Al-Qur'an &amp; Hadis</div>
+              <div class="poin-item">Studi kasus khusus kehidupan kampus</div>
+              <div class="poin-item">Progres tersimpan otomatis di perangkatmu</div>
+            </div>
+            <a href="#/lab" class="btn btn-secondary btn-sm btn-block" style="margin-top:var(--sp-4);text-align:center">
+              <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Coba Lab Situasi
+            </a>
+          </div>
+
+        </aside><!-- /sticky-sidebar -->
+
+      </div><!-- /kelas-layout -->
+    </div><!-- /container -->
+  </section>
+
+  <!-- ===========================================================
+       FOOTER — Sama dengan halaman lain
+  =========================================================== -->
+  
+    </div>
+
+    <!-- ################ HALAMAN: LAB SITUASI ################ -->
+    <div class="view" id="view-lab" data-route="lab" data-title="Lab Situasi — TemanIslam" aria-label="Lab Situasi">
+
+
+  <!-- PAGE HERO -->
+  <div class="page-hero">
+    <div class="container">
+      <div class="reveal">
+        <span class="badge-hero"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flask"/></svg> Fitur Unggulan</span>
+        <h1 style="margin-bottom:var(--sp-4)">Lab Situasi<br>Sehari-hari</h1>
+        <p>Hadapi berbagai skenario kehidupan nyata, pilih tindakan terbaikmu, dan pelajari nilai Islam yang relevan dari setiap situasi.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN: Simulasi Interaktif -->
+  <section class="section">
+    <div class="container">
+      <div class="simulation-area">
+
+        <!-- Selector Skenario -->
+        <div class="sim-selector reveal">
+          <p class="sim-selector-title">Pilih Skenario</p>
+          <div class="sim-selector-grid" id="scenarioSelector"></div>
+        </div>
+
+        <!-- Progress dots -->
+        <div class="sim-progress reveal">
+          <span class="sim-progress-info" id="sim-progress-text">Skenario 1 dari 4</span>
+          <div class="sim-dots" id="simDots"></div>
+        </div>
+
+        <!-- Kartu Simulasi Utama -->
+        <div class="sim-scenario-card reveal">
+          <div class="sim-scenario-top">
+            <div class="sim-category" id="sim-category"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-graduation"/></svg> Kehidupan Kampus</div>
+            <h2 class="sim-scenario-title" id="sim-title">Memuat skenario...</h2>
+            <p class="sim-scenario-desc" id="sim-desc"></p>
+          </div>
+
+          <div class="sim-scenario-body">
+            <div class="sim-question" id="sim-question"></div>
+
+            <div class="sim-options" id="sim-options"></div>
+
+            <!-- Feedback -->
+            <div class="sim-feedback" id="sim-feedback">
+              <div class="sim-feedback-header">
+                <span id="feedback-icon" class="fb-ico"></span>
+                <span id="feedback-title"></span>
+              </div>
+              <div class="sim-feedback-body">
+                <p id="feedback-main"></p>
+                <div class="sim-dalil" id="feedback-dalil" style="display:none"></div>
+                <p id="feedback-dalil-latin" style="display:none;font-style:italic;font-size:0.85rem;color:var(--c-text-muted)"></p>
+                <div class="tip-box" id="feedback-extra"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg><span id="feedback-extra-text"></span></div>
+              </div>
+            </div>
+
+            <!-- Navigasi -->
+            <div class="sim-nav-buttons">
+              <button class="btn btn-secondary" id="prevBtn" type="button" style="display:none"><svg class="ic ic-arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg> Sebelumnya</button>
+              <button class="btn btn-primary" id="nextBtn" type="button" style="display:none">Skenario Berikutnya <svg class="ic ic-arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></button>
+              <button class="btn btn-accent" id="finishBtn" type="button" style="display:none"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg> Selesai Lab</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab Summary (muncul saat semua skenario selesai) -->
+        <div id="lab-summary">
+          <div class="icon-box lab-summary-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-trophy"/></svg></div>
+          <h2 style="color:var(--c-primary);margin-bottom:var(--sp-3)">MasyaAllah! Lab Selesai!</h2>
+          <p id="lab-summary-text" style="font-size:1rem;color:var(--c-text-2);margin-bottom:var(--sp-4);">Kamu telah menyelesaikan seluruh skenario Lab Situasi.</p>
+          <div style="background:var(--c-primary-pale);border-radius:var(--r-lg);padding:var(--sp-6);margin:var(--sp-6) auto;max-width:400px;">
+            <div style="font-size:2rem;font-weight:800;color:var(--c-primary)" id="lab-score-display">4/4</div>
+            <div style="font-size:0.85rem;color:var(--c-text-muted);margin-top:4px;">Skenario Diselesaikan</div>
+          </div>
+          <div class="lab-summary-actions">
+            <a href="#/home" class="btn btn-secondary btn-lg"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"/></svg> Kembali ke Beranda</a>
+            <a href="#/kuis" class="btn btn-primary btn-lg"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Lanjut ke Kuis</a>
+          </div>
+        </div>
+
+        <!-- Link navigasi -->
+        <div class="sim-footer-links">
+          <a href="#/kelas" class="btn btn-secondary"><svg class="ic ic-arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg> Kembali ke Materi</a>
+          <a href="#/kuis" class="btn btn-primary"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Lanjut ke Kuis</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- INFO: Cara pakai Lab Situasi -->
+  <section class="section" style="background:var(--c-bg-alt);">
+    <div class="container">
+      <div class="section-header center reveal">
+        <h2>Bagaimana Lab Situasi Bekerja?</h2>
+        <p>Lab Situasi terinspirasi dari metode pembelajaran berbasis masalah (problem-based learning)</p>
+      </div>
+
+      <div class="grid-3" style="margin-top:var(--sp-8);">
+        <div class="feature-card reveal d1">
+          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg></div>
+          <h3>Baca Situasi</h3>
+          <p>Setiap skenario menggambarkan situasi nyata yang mungkin kamu hadapi dalam kehidupan sehari-hari sebagai remaja atau mahasiswa.</p>
+        </div>
+        <div class="feature-card featured reveal d2">
+          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></div>
+          <h3>Pilih Tindakanmu</h3>
+          <p>Pilih salah satu dari beberapa pilihan tindakan yang tersedia. Tidak ada tekanan — ini adalah proses belajar!</p>
+        </div>
+        <div class="feature-card reveal d3">
+          <div class="feature-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg></div>
+          <h3>Dapatkan Penjelasan</h3>
+          <p>Setiap pilihan akan dijelaskan berdasarkan nilai Islam — dalil Al-Qur'an, Hadis, dan penerapan dalam konteks modern.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  
+    </div>
+
+    <!-- ################ HALAMAN: KUIS ################ -->
+    <div class="view" id="view-kuis" data-route="kuis" data-title="Kuis — TemanIslam" aria-label="Kuis">
+
+
+  <!-- PAGE HERO -->
+  <div class="page-hero">
+    <div class="container">
+      <div class="reveal">
+        <span class="badge-hero"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-quiz"/></svg> Uji Pemahaman</span>
+        <h1 style="margin-bottom:var(--sp-4)">Kuis Interaktif<br>& Peta Pemahaman</h1>
+        <p>Uji seberapa jauh pemahamanmu tentang Islam dengan soal-soal interaktif yang dikemas secara menarik. Setiap soal dilengkapi penjelasan mendalam.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN KUIS -->
+  <section class="section">
+    <div class="container">
+      <div class="kuis-layout">
+
+        <!-- SIDEBAR KIRI: Kategori + Peta Pemahaman -->
+        <aside class="kuis-sidebar">
+
+          <!-- Pilih Kategori -->
+          <div class="category-nav reveal">
+            <p class="category-nav-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Pilih Kategori</p>
+
+            <!-- cat-btn + data-category dibutuhkan oleh kuis.js -->
+            <div class="cat-group">
+            <button class="cat-btn active" data-category="akidah">
+              <span class="cat-left"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-landmark"/></svg> Akidah</span>
+              <span class="cat-score" id="score-akidah">— / 8</span>
+            </button>
+
+            <button class="cat-btn" data-category="ibadah">
+              <span class="cat-left"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hand-heart"/></svg> Ibadah</span>
+              <span class="cat-score" id="score-ibadah">— / 8</span>
+            </button>
+
+            <button class="cat-btn" data-category="akhlak">
+              <span class="cat-left"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg> Akhlak</span>
+              <span class="cat-score" id="score-akhlak">— / 8</span>
+            </button>
+            </div>
+
+            <div class="tip-box cat-tip">
+              <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lightbulb"/></svg>
+              <span><strong>Tips:</strong> Baca materi di halaman Kelas sebelum mengerjakan kuis untuk hasil yang lebih baik.</span>
+            </div>
+          </div>
+
+          <!-- Peta Pemahaman -->
+          <div class="understanding-map reveal">
+            <p class="map-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg> Peta Pemahamanmu</p>
+
+            <div class="map-item">
+              <div class="map-item-header">
+                <span class="map-label"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-landmark"/></svg> Akidah</span>
+                <span id="map-pct-akidah">Belum dikerjakan</span>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-fill" id="map-bar-akidah" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div class="map-item">
+              <div class="map-item-header">
+                <span class="map-label"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hand-heart"/></svg> Ibadah</span>
+                <span id="map-pct-ibadah">Belum dikerjakan</span>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-fill accent" id="map-bar-ibadah" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div class="map-item">
+              <div class="map-item-header">
+                <span class="map-label"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg> Akhlak</span>
+                <span id="map-pct-akhlak">Belum dikerjakan</span>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-fill teal-light" id="map-bar-akhlak" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div style="margin-top:var(--sp-4);padding:var(--sp-4);background:var(--c-primary-pale);border-radius:var(--r-sm);">
+              <p style="font-size:0.8rem;color:var(--c-text-2);margin:0;">
+                Total: <strong id="map-total" style="color:var(--c-primary)">0 / 24</strong> soal benar
+              </p>
+            </div>
+
+            <!-- Rekomendasi materi -->
+            <div id="rekomendasi-list" style="margin-top:var(--sp-4);"></div>
+          </div>
+
+        </aside>
+
+        <!-- MAIN: Area Kuis -->
+        <main>
+
+          <!-- Progress Bar Kuis — ID quiz-progress-fill digunakan kuis.js -->
+          <div class="quiz-progress-bar reveal">
+            <div id="quiz-progress-fill"></div>
+          </div>
+
+          <!-- Kartu Kuis — ID quiz-card digunakan kuis.js -->
+          <div id="quiz-card" class="reveal">
+            <!-- q-num, q-text, q-options, q-feedback, btn-next adalah ID yang digunakan kuis.js -->
+            <p class="quiz-question-num" id="q-num">Soal 1 dari 8</p>
+            <p class="quiz-question" id="q-text">Memuat soal...</p>
+            <div class="quiz-options" id="q-options"></div>
+            <div class="quiz-feedback" id="q-feedback"></div>
+
+            <div class="quiz-actions">
+              <span id="quiz-progress-txt" style="font-size:0.85rem;color:var(--c-text-muted);font-weight:600">1/8</span>
+              <button class="btn btn-primary" id="btn-next" style="display:none">
+                Soal Berikutnya <svg class="ic ic-arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hasil Kuis — ID result-screen digunakan kuis.js -->
+          <div id="result-screen">
+            <div class="score-circle" id="final-score">
+            </div>
+
+            <!-- ID score-msg dan score-detail digunakan kuis.js -->
+            <h3 id="score-msg" style="margin-bottom:var(--sp-3)"></h3>
+            <p id="score-detail" style="margin-bottom:var(--sp-6)"></p>
+
+            <!-- ID result-grid digunakan kuis.js -->
+            <div class="quiz-result-grid" id="result-grid"></div>
+
+            <!-- Review jawaban — ID review-list digunakan kuis.js -->
+            <div style="text-align:left;margin-top:var(--sp-6);">
+              <h4 style="font-size:0.95rem;font-weight:700;color:var(--c-text);margin-bottom:var(--sp-4);"><svg class="ic ic-t" aria-hidden="true" focusable="false"><use href="#i-file-text"/></svg>Review Jawabanmu</h4>
+              <div id="review-list"></div>
+            </div>
+
+            <div style="display:flex;gap:var(--sp-4);justify-content:center;flex-wrap:wrap;margin-top:var(--sp-6);">
+              <!-- ID btn-restart digunakan kuis.js -->
+              <button class="btn btn-primary" id="btn-restart"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Ulangi Kuis</button>
+              <a href="#/kelas" class="btn btn-secondary"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book-open"/></svg> Pelajari Materi</a>
+            </div>
+          </div>
+
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#/home" class="footer-logo" aria-label="TemanIslam, ke beranda"><img class="logo-mark" src="assets/logo.svg" alt="" width="40" height="40"><span class="logo-text">Teman<b>Islam</b></span></a>
+          <p>Platform pembelajaran dasar Islam untuk remaja dan mahasiswa. Belajar lebih mudah, lebih relevan, lebih menyenangkan.</p>
+          <p class="footer-meta">Proyek Akhir Pemrograman Web<br>Kelompok 8 — UNNES Sistem Informasi 2026</p>
+        </div>
+        <div class="footer-col">
+          <h4>Menu</h4>
+          <ul>
+            <li><a href="#/home">Beranda</a></li>
+            <li><a href="#/kelas">Kelas Singkat</a></li>
+            <li><a href="#/lab">Lab Situasi</a></li>
+            <li><a href="#/kuis">Kuis</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Topik</h4>
+          <ul>
+            <li><a href="#/kelas/akidah">Akidah</a></li>
+            <li><a href="#/kelas/ibadah">Ibadah</a></li>
+            <li><a href="#/kelas/akhlak">Akhlak</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Info</h4>
+          <ul>
+            <li><a href="#/home/fitur">Fitur Belajar</a></li>
+            <li><a href="#/home/cara">Cara Belajar</a></li>
+            <li><a href="#/home/tim">Tim Pembuat</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 TemanIslam — Kelompok 8 UNNES. Semua hak dilindungi.</p>
+        <p>Dibuat dengan <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg> untuk tugas akhir Pemrograman Web</p>
+      </div>
+    </div>
+  </footer>
+
+  <noscript><p style="padding:1rem;text-align:center">Aktifkan JavaScript untuk memakai TemanIslam.</p></noscript>
+
+  <script src="js/progress.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/kuis.js"></script>
+  <script src="js/pages.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/knowledge.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
